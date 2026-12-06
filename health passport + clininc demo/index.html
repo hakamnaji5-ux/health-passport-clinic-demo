@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Health Passport – Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{--bg:#F6F8F7;--card:#FFFFFF;--line:#DDE5E2;--ink:#13201C;--muted:#5A6B66;--accent:#0F7B6C;--accent-d:#0A5C51;--tint:#DCEDE9;--warn:#A4470F;--warn-t:#FBE9DD;--blue:#2F5DA8;--blue-t:#E6ECF6}
+*{box-sizing:border-box}
+html,body{margin:0;background:#E9EEEC;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.demo{background:#13201C;color:#fff;font-size:12px;text-align:center;padding:8px 12px}
+main{flex:1;padding:20px 18px 110px}
+h1{font-family:'Space Grotesk',sans-serif;font-size:28px;margin:0}
+h2{font-family:'Space Grotesk',sans-serif;font-size:20px;margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.avatar{width:44px;height:44px;border-radius:22px;background:var(--tint);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:600}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;height:48px;margin-bottom:12px}
+.search input{border:none;outline:none;flex:1;background:transparent;font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}
+.chip{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:14px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.year{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin:18px 0 8px}
+.rec{width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer}
+.rec:hover{border-color:#B9CBC5}
+.ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.ic.blood{background:var(--tint);color:var(--accent)}
+.ic.img{background:var(--blue-t);color:var(--blue)}
+.ic.rx{background:var(--warn-t);color:var(--warn)}
+.ic.rep{background:#EEEAF7;color:#5B45A6}
+.ic.surg{background:#F6E1E6;color:#9B2C4B}
+.ic.vac{background:#FCEFD2;color:#8A5A00}
+.fam{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 6px;margin-bottom:14px;scrollbar-width:none}
+.fam button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-width:60px;font-size:13px;color:var(--muted)}
+.fam .av{width:52px;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-weight:600;background:#fff;border:2px solid var(--line);color:var(--ink)}
+.fam button.on{color:var(--ink);font-weight:600}
+.fam button.on .av{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;cursor:pointer;text-align:left;min-height:108px}
+.cat .n{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700}
+.alert{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;width:100%;text-align:left;cursor:pointer}
+.alert.bad{border-color:#F0C7AE;background:#FFF8F3}
+.dot{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;flex:none}
+.rec .t{font-size:15px;font-weight:600}
+.rec .s{font-size:13px;color:var(--muted);margin-top:3px}
+.badge{font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;white-space:nowrap}
+.badge.good{color:var(--accent);background:var(--tint)}
+.badge.bad{color:var(--warn);background:var(--warn-t)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);min-width:64px;min-height:48px;cursor:pointer}
+nav.tabs button.on{color:var(--accent);font-weight:600}
+.fab{position:fixed;bottom:96px;right:max(18px,calc(50% - 222px));height:52px;padding:0 20px;border-radius:26px;border:none;background:var(--accent);color:#fff;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(15,123,108,.35);cursor:pointer;z-index:4}
+select{height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:15px;width:100%}
+.big{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--muted);text-align:right;font-weight:600;padding:8px 0;border-bottom:1px solid #EEF2F0}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:11px 0;border-bottom:1px solid #EEF2F0}
+tr:last-child td{border-bottom:none}
+.up{color:var(--warn);font-weight:600}.down{color:var(--accent);font-weight:600}
+.btn{height:52px;border-radius:16px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:600;width:100%;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.chat{display:flex;flex-direction:column;gap:12px}
+.me{align-self:flex-end;max-width:82%;background:var(--accent);color:#fff;padding:12px 14px;border-radius:18px 18px 4px 18px;font-size:15px}
+.ai{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:16px;font-size:15px;line-height:1.5}
+.ai ul{margin:6px 0 10px;padding-left:18px}.ai p{margin:0 0 8px}
+.src{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:var(--tint);padding:2px 7px;border-radius:7px;border:none;cursor:pointer;margin:0 2px;vertical-align:1px}
+.disc{font-size:11px;color:var(--muted);margin-top:8px}
+.composer{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;z-index:4}
+.composer input{flex:1;height:48px;border:1px solid var(--line);border-radius:24px;padding:0 16px;background:var(--bg);font-size:15px;outline:none}
+.composer button{width:48px;height:48px;border-radius:24px;border:none;background:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.suggest{display:flex;flex-direction:column;gap:8px;margin:8px 0 16px}
+.suggest button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;cursor:pointer;min-height:48px}
+.sheet-bg{position:fixed;inset:0;background:rgba(19,32,28,.45);display:none;z-index:10;align-items:flex-end;justify-content:center}
+.sheet-bg.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:480px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 28px}
+.grab{width:40px;height:5px;border-radius:3px;background:#C9D4D0;margin:0 auto 14px}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+.in{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:15px}
+textarea.in{height:90px;padding:10px 12px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EEF2F0;font-size:15px}
+.kv:last-child{border-bottom:none}
+.thinking{color:var(--muted);font-style:italic}
+.sr{position:absolute;left:-9999px}
+
+.langbar{display:flex;justify-content:flex-end;gap:6px;padding:10px 18px 0}
+.langbar button{min-width:44px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
+.langbar button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 4px}
+.qbtn,.opt{display:flex;gap:10px;align-items:center;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;min-height:64px}
+.qbtn .ic{width:38px;height:38px;border-radius:11px;background:var(--tint);color:var(--accent)}
+.qbtn.sos{border-color:#F0C7AE;background:#FFF8F3}.qbtn.sos .ic{background:#FBE9DD;color:#B4361E}
+.qt{display:block;font-weight:600;font-size:14px;line-height:1.25}.qs{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.3}
+.opt{width:100%;margin-bottom:10px}
+.askbar{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;height:54px;margin-bottom:18px;cursor:pointer;text-align:start}
+.link{background:none;border:none;color:var(--accent);font-weight:600;font-size:14px;cursor:pointer;min-height:44px}
+.badge.info{color:var(--blue);background:var(--blue-t)}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:90px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.iconbtn{width:44px;height:44px;border:none;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-inline-start:-10px;color:var(--ink)}
+[dir=rtl] .flip{transform:scaleX(-1)}
+.suggest .hl{display:flex;align-items:center;gap:10px;border-color:var(--accent);color:var(--accent);font-weight:600}
+.note{background:var(--blue-t);color:#1F3F73;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.4;margin:8px 0}
+.addr{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px dashed var(--accent);border-radius:14px;padding:10px 12px;font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all}
+.em .emhead{display:flex;align-items:center;gap:8px;background:#B4361E;color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;letter-spacing:.02em}
+.bloodtag{background:#B4361E;color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;border-radius:14px;padding:8px 14px}
+.emrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}.emrow .emv{font-weight:600;font-size:16px;margin-top:2px;line-height:1.35}
+.emrow.warnrow{border-color:#F0C7AE;background:#FFF8F3}.emrow.warnrow .emv{color:#B4361E}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px}.toggle input{width:20px;height:20px;accent-color:var(--accent)}
+.spinner{width:36px;height:36px;border:4px solid var(--tint);border-top-color:var(--accent);border-radius:50%;margin:0 auto;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+[dir=rtl] .fab{right:auto;left:max(18px,calc(50% - 222px))}
+.ai ul{padding-left:0;padding-inline-start:18px}
+th{text-align:end}th:first-child,td:first-child{text-align:start}td{text-align:end}
+.rec,.alert,.cat,.suggest button{text-align:start}
+@media print{.demo,.langbar,nav.tabs,.fab,.composer,.noprint,.iconbtn,#toast{display:none!important}body,.app{background:#fff}main{padding:0}.ai{border:none}}
+.checks{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0 4px}
+.chhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.chk{padding:12px 0;border-bottom:1px solid #EEF2F0}.chk:last-of-type{border-bottom:none}
+.chtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:2px}.cht{font-weight:600;font-size:15px}
+.srcline{font-size:11px;color:var(--muted);margin-top:4px}
+.badge.warn{color:#8A5A00;background:#FCEFD2}
+.aichip{border-color:var(--accent);color:var(--accent);font-weight:600}
+.carousel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 0 4px;margin:0 -18px;padding-inline:18px;scroll-padding-inline:18px}
+.carousel::-webkit-scrollbar{display:none}
+.slide{flex:0 0 78%;scroll-snap-align:start}
+.alert.slide{flex-direction:column;align-items:flex-start;gap:6px;margin:0;min-height:124px}
+.slt{font-weight:600;font-size:15px;line-height:1.3}
+.checks .carousel{margin:0 -16px;padding-inline:16px;scroll-padding-inline:16px}
+.chk.slide{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.chk.slide .badge{display:inline-block;margin-top:6px}
+.dots{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.dots span{width:6px;height:6px;border-radius:3px;background:#C9D4D0;transition:.2s}.dots span.on{width:18px;background:var(--accent)}
+.auth{padding-top:6px}.auth h1{margin:6px 0 6px}.auth .iconbtn{margin-bottom:4px}
+.welcome{text-align:center;padding-top:20px}.welcome .btn{display:block}
+.logo{width:68px;height:68px;border-radius:22px;background:var(--accent);display:flex;align-items:center;justify-content:center;margin:24px auto 18px;box-shadow:0 8px 24px rgba(15,123,108,.3)}
+.acc{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px;min-height:58px;cursor:pointer;font-weight:600;font-size:16px;text-align:start}
+.acc.on{border-color:var(--accent)}.acc .av{width:40px;height:40px;border-radius:20px;background:var(--tint);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);margin:18px 0;font-size:13px}.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
+.note.bad{background:#FBE9DD;color:#8A3A0C}
+button.avatar{border:none;cursor:pointer;font:inherit;font-weight:600}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+label.opt{position:relative}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="demo" id="banner"></div>
+<div class="langbar" id="langbar" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="fr">FR</button><button type="button" data-lang="ar" aria-label="العربية">ع</button></div>
+<main id="main"></main>
+<button class="fab" id="fab" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="fabLbl">Add record</span></button>
+<div class="composer" id="composer" style="display:none">
+<label class="sr" for="q">Ask about your records</label>
+<input id="q" placeholder="e.g. Everything about my shoulder" autocomplete="off">
+<button id="send" aria-label="Send" type="button"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</div>
+<nav class="tabs" id="tabs">
+<button data-tab="home" class="on" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span class="lbl">Home</span></button>
+<button data-tab="records" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span class="lbl">Records</span></button>
+<button data-tab="trends" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg><span class="lbl">Trends</span></button>
+<button data-tab="clinics" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13"/><path d="M12 9v6M9 12h6"/></svg><span class="lbl">Clinics</span></button>
+<button data-tab="ai" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span class="lbl">Ask AI</span></button>
+</nav>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+var QRLIB=(function(){var M={};function req(n){n=n.replace(/^\.\//,"").replace(/\.js$/,"");var x=M[n];if(!x.done){x.done=1;x.fn(x.m,x.m.exports)}return x.m.exports}
+M["QR8bitByte"]={m:{exports:{}},fn:function(module,exports){var QRMode = req('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+}};
+M["QRBitBuffer"]={m:{exports:{}},fn:function(module,exports){function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+}};
+M["QRErrorCorrectLevel"]={m:{exports:{}},fn:function(module,exports){module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+}};
+M["QRMaskPattern"]={m:{exports:{}},fn:function(module,exports){module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+}};
+M["QRMath"]={m:{exports:{}},fn:function(module,exports){var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+}};
+M["QRMode"]={m:{exports:{}},fn:function(module,exports){module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+}};
+M["QRPolynomial"]={m:{exports:{}},fn:function(module,exports){var QRMath = req('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+}};
+M["QRRSBlock"]={m:{exports:{}},fn:function(module,exports){var QRErrorCorrectLevel = req('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+}};
+M["QRUtil"]={m:{exports:{}},fn:function(module,exports){var QRMode = req('./QRMode');
+var QRPolynomial = req('./QRPolynomial');
+var QRMath = req('./QRMath');
+var QRMaskPattern = req('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+}};
+M["index"]={m:{exports:{}},fn:function(module,exports){//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = req('./QR8bitByte');
+var QRUtil = req('./QRUtil');
+var QRPolynomial = req('./QRPolynomial');
+var QRRSBlock = req('./QRRSBlock');
+var QRBitBuffer = req('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+}};
+return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")}})();
+
+</script>
+<script>
+
+const ICONS={
+blood:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg>',
+img:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>',
+rx:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/></svg>',
+surg:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l9-9M14.5 3.5l6 6-8 8-6-6z"/></svg>',
+vac:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9L9 19l-4 1 1-4L16 6zM12 10l2 2M9 13l2 2"/></svg>',
+rep:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>'
+};
+const TYPES={blood:'Blood test',img:'Imaging',surg:'Surgery',rx:'Prescription',rep:'Doctor report',vac:'Vaccine'};
+const RANGES={LDL:{unit:'mg/dL',high:130,dir:'low'},HDL:{unit:'mg/dL',low:40,dir:'high'},'Total cholesterol':{unit:'mg/dL',high:200,dir:'low'},Triglycerides:{unit:'mg/dL',high:150,dir:'low'},HbA1c:{unit:'%',high:5.7,dir:'low'},'Fasting glucose':{unit:'mg/dL',high:100,dir:'low'},Testosterone:{unit:'ng/dL',low:300,dir:'high'},'Vitamin D':{unit:'ng/mL',low:30,dir:'high'}};
+const METRIC_TAG={LDL:'cholesterol',HDL:'cholesterol','Total cholesterol':'cholesterol',Triglycerides:'cholesterol',HbA1c:'diabetes','Fasting glucose':'diabetes'};
+/* Suggested checks: curated from public guidelines (ADA, AAP, WHO, AAOS/SRS). Status is worked out from the records. */
+const CHECKS={
+ ahmed:[
+  {match:{value:'HbA1c'},every:6,src:'ADA',
+   t:{en:'HbA1c (diabetes control)',fr:'HbA1c (contrôle du diabète)',ar:'HbA1c (التحكم في السكري)'},
+   f:{en:'Every 3–6 months',fr:'Tous les 3 à 6 mois',ar:'كل 3 إلى 6 أشهر'},
+   w:{en:'Shows average blood sugar over the last 3 months.',fr:'Montre la glycémie moyenne des 3 derniers mois.',ar:'يُظهر متوسط السكر في الدم خلال آخر 3 أشهر.'}},
+  {match:{value:'LDL'},every:12,src:'ADA',
+   t:{en:'Cholesterol (lipid panel)',fr:'Cholestérol (bilan lipidique)',ar:'الكوليسترول (فحص الدهون)'},
+   f:{en:'Yearly while on a statin',fr:'Chaque année sous statine',ar:'سنوياً أثناء تناول الستاتين'},
+   w:{en:'Checks the statin is keeping LDL in range.',fr:'Vérifie que la statine maintient le LDL dans la norme.',ar:'للتأكد من أن الستاتين يُبقي LDL ضمن المعدل.'}},
+  {match:{title:/eye|retin/i},every:12,src:'ADA',
+   t:{en:'Diabetic eye exam',fr:'Examen des yeux (diabète)',ar:'فحص العين لمرضى السكري'},
+   f:{en:'Within 5 years of diagnosis, then every 1–2 years',fr:'Dans les 5 ans après le diagnostic, puis tous les 1 à 2 ans',ar:'خلال 5 سنوات من التشخيص، ثم كل سنة إلى سنتين'},
+   w:{en:'Finds early eye damage from diabetes.',fr:'Détecte tôt les atteintes des yeux liées au diabète.',ar:'يكشف مبكراً عن تأثير السكري على العين.'}},
+  {match:{title:/thyroid|TSH/i},every:24,src:'ADA',
+   t:{en:'Thyroid check (TSH)',fr:'Contrôle de la thyroïde (TSH)',ar:'فحص الغدة الدرقية (TSH)'},
+   f:{en:'Every 1–2 years',fr:'Tous les 1 à 2 ans',ar:'كل سنة إلى سنتين'},
+   w:{en:'Thyroid problems are more common with type 1 diabetes.',fr:'Les troubles thyroïdiens sont plus fréquents avec le diabète de type 1.',ar:'مشاكل الغدة الدرقية أكثر شيوعاً مع السكري من النوع الأول.'}},
+  {fixed:'2027-10',src:'ADA',
+   t:{en:'Kidney check (urine albumin + eGFR)',fr:'Bilan rénal (albumine urinaire + DFG)',ar:'فحص الكلى (الألبومين في البول + eGFR)'},
+   f:{en:'Yearly, from 5 years after diagnosis',fr:'Chaque année, dès 5 ans après le diagnostic',ar:'سنوياً بعد مرور 5 سنوات على التشخيص'},
+   w:{en:'Finds early kidney strain from diabetes.',fr:'Détecte tôt une atteinte des reins liée au diabète.',ar:'يكشف مبكراً عن تأثير السكري على الكلى.'}},
+  {match:{tag:'flu'},every:12,src:'WHO',
+   t:{en:'Flu vaccine',fr:'Vaccin contre la grippe',ar:'لقاح الإنفلونزا'},
+   f:{en:'Every year',fr:'Chaque année',ar:'كل عام'},
+   w:{en:'Recommended yearly for people with diabetes.',fr:'Recommandé chaque année en cas de diabète.',ar:'يُنصح به سنوياً لمرضى السكري.'}}
+ ],
+ layla:[
+  {match:{title:/check-?up|well/i},every:12,src:'AAP',
+   t:{en:'Yearly check-up',fr:'Bilan de santé annuel',ar:'الفحص السنوي'},
+   f:{en:'Every year',fr:'Chaque année',ar:'كل عام'},
+   w:{en:'Growth, blood pressure, vision and hearing.',fr:'Croissance, tension, vue et audition.',ar:'النمو وضغط الدم والنظر والسمع.'}},
+  {match:{title:/scoliosis|spine|back/i},atAge:true,src:'AAOS/SRS',
+   t:{en:'Back check for scoliosis',fr:'Dépistage de la scoliose',ar:'فحص الظهر للكشف عن الجنف'},
+   f:{en:'Girls at 10 and 12 · a quick exam, X-ray only if needed',fr:'Filles à 10 et 12 ans · examen rapide, radio seulement si besoin',ar:'للفتيات في عمر 10 و12 · فحص سريع، والأشعة فقط عند الحاجة'},
+   w:{en:'The doctor looks at the back while she bends forward.',fr:'Le médecin observe le dos pendant qu’elle se penche en avant.',ar:'ينظر الطبيب إلى الظهر أثناء انحنائها للأمام.'}},
+  {match:{value:'LDL'},once:true,src:'AAP',
+   t:{en:'Cholesterol blood test',fr:'Prise de sang : cholestérol',ar:'تحليل دم للكوليسترول'},
+   f:{en:'Once between ages 9 and 11',fr:'Une fois entre 9 et 11 ans',ar:'مرة واحدة بين عمر 9 و11'},
+   w:{en:'Especially useful with a parent who has high cholesterol.',fr:'Particulièrement utile si un parent a du cholestérol.',ar:'مهم خصوصاً إذا كان أحد الوالدين يعاني من ارتفاع الكوليسترول.'}},
+  {ask:true,src:'WHO',
+   t:{en:'HPV vaccine',fr:'Vaccin HPV',ar:'لقاح فيروس الورم الحليمي (HPV)'},
+   f:{en:'Recommended for girls aged 9–14',fr:'Recommandé pour les filles de 9 à 14 ans',ar:'يُوصى به للفتيات من عمر 9 إلى 14'},
+   w:{en:'Protects against cervical cancer later in life.',fr:'Protège contre le cancer du col de l’utérus plus tard.',ar:'يحمي من سرطان عنق الرحم لاحقاً.'}},
+  {match:{title:/dent/i},every:6,src:'AAPD',
+   t:{en:'Dental check',fr:'Contrôle dentaire',ar:'فحص الأسنان'},
+   f:{en:'Every 6 months',fr:'Tous les 6 mois',ar:'كل 6 أشهر'},
+   w:{en:'Cleaning and early cavity checks.',fr:'Nettoyage et dépistage des caries.',ar:'تنظيف وكشف مبكر عن التسوس.'}},
+  {match:{tag:'flu'},every:12,src:'WHO',
+   t:{en:'Flu vaccine',fr:'Vaccin contre la grippe',ar:'لقاح الإنفلونزا'},
+   f:{en:'Every year',fr:'Chaque année',ar:'كل عام'},
+   w:{en:'Recommended yearly for children.',fr:'Recommandé chaque année pour les enfants.',ar:'يُنصح به سنوياً للأطفال.'}}
+ ],
+ omar:[
+  {match:{title:/check-?up|well/i},every:12,src:'AAP',
+   t:{en:'Yearly check-up',fr:'Bilan de santé annuel',ar:'الفحص السنوي'},
+   f:{en:'Every year',fr:'Chaque année',ar:'كل عام'},
+   w:{en:'Growth, development and speech.',fr:'Croissance, développement et langage.',ar:'النمو والتطور والكلام.'}},
+  {match:{title:/vision|eye/i},once:true,src:'AAP',
+   t:{en:'Eye check',fr:'Contrôle de la vue',ar:'فحص النظر'},
+   f:{en:'At age 3',fr:'À 3 ans',ar:'في عمر 3 سنوات'},
+   w:{en:'Catches lazy eye early, when it’s easiest to treat.',fr:'Repère tôt un œil paresseux, plus facile à traiter.',ar:'يكشف كسل العين مبكراً حين يكون علاجه أسهل.'}},
+  {fixed:'2027-04',src:'Orthopedic plan',
+   t:{en:'Hip X-ray follow-up',fr:'Radio de contrôle de la hanche',ar:'أشعة متابعة للورك'},
+   f:{en:'At age 4, as planned by his doctor',fr:'À 4 ans, comme prévu par son médecin',ar:'في عمر 4 سنوات حسب خطة الطبيب'},
+   w:{en:'Confirms the hip has developed normally.',fr:'Confirme que la hanche s’est bien développée.',ar:'للتأكد من نمو الورك بشكل طبيعي.'}},
+  {match:{title:/allerg/i},every:12,src:'Allergy plan',
+   t:{en:'Allergy plan review',fr:'Révision du plan allergie',ar:'مراجعة خطة الحساسية'},
+   f:{en:'Every year',fr:'Chaque année',ar:'كل عام'},
+   w:{en:'Keeps the peanut emergency plan up to date.',fr:'Garde à jour le plan d’urgence arachide.',ar:'لتحديث خطة الطوارئ لحساسية الفول السوداني.'}},
+  {match:{title:/dent/i},every:6,src:'AAPD',
+   t:{en:'Dental check',fr:'Contrôle dentaire',ar:'فحص الأسنان'},
+   f:{en:'Every 6 months',fr:'Tous les 6 mois',ar:'كل 6 أشهر'},
+   w:{en:'Early checks for cavities.',fr:'Dépistage précoce des caries.',ar:'كشف مبكر عن التسوس.'}},
+  {match:{tag:'flu'},every:12,src:'WHO',
+   t:{en:'Flu vaccine',fr:'Vaccin contre la grippe',ar:'لقاح الإنفلونزا'},
+   f:{en:'Every year',fr:'Chaque année',ar:'كل عام'},
+   w:{en:'Recommended yearly for young children.',fr:'Recommandé chaque année pour les jeunes enfants.',ar:'يُنصح به سنوياً للأطفال الصغار.'}}
+ ]
+};
+const CHK_STR={
+ en:{title:'Suggested checks',sub:'For {n}, age {a} · based on medical guidelines',due:'Due now',overdue:'Overdue',soon:'Coming up · {m}',done:'Up to date · next {m}',ask:'Ask your doctor',last:'Last: {d}',more:'Show all ({n})',less:'Show less',ai:'Personalize with AI',ai_busy:'The AI is reviewing the records…',ai_label:'Personalized by AI',reset:'Back to standard list',disc:'General guidance from public health guidelines. Your doctor decides what’s right for you.',src:'Source'},
+ fr:{title:'Examens conseillés',sub:'Pour {n}, {a} ans · selon les recommandations médicales',due:'À faire',overdue:'En retard',soon:'Bientôt · {m}',done:'À jour · prochain {m}',ask:'Demandez à votre médecin',last:'Dernier : {d}',more:'Tout voir ({n})',less:'Voir moins',ai:'Personnaliser avec l’IA',ai_busy:'L’IA analyse les dossiers…',ai_label:'Personnalisé par l’IA',reset:'Revenir à la liste standard',disc:'Conseils généraux issus des recommandations de santé publique. Votre médecin décide de ce qui vous convient.',src:'Source'},
+ ar:{title:'الفحوصات المقترحة',sub:'لـ{n}، العمر {a} · بناءً على الإرشادات الطبية',due:'مستحق الآن',overdue:'متأخر',soon:'قريباً · {m}',done:'محدّث · القادم {m}',ask:'اسأل طبيبك',last:'آخر مرة: {d}',more:'عرض الكل ({n})',less:'عرض أقل',ai:'تخصيص بالذكاء الاصطناعي',ai_busy:'الذكاء الاصطناعي يراجع السجلات…',ai_label:'مخصّص بالذكاء الاصطناعي',reset:'العودة إلى القائمة العامة',disc:'إرشادات عامة من توصيات الصحة العامة. طبيبك هو من يقرر ما يناسبك.',src:'المصدر'}
+};
+
+const SAMPLE_PROFILES={
+ ahmed:{name:{en:'Ahmed',fr:'Ahmed',ar:'أحمد'},rel:'Me',ini:'AH',blood:'O+',age:38,
+  allergies:{en:'Penicillin',fr:'Pénicilline',ar:'البنسلين'},
+  conditions:{en:'Type 1 diabetes · High cholesterol',fr:'Diabète de type 1 · Cholestérol élevé',ar:'السكري من النوع الأول · ارتفاع الكوليسترول'},
+  contact:{en:'Sara (wife) · +971 50 XXX XXXX',fr:'Sara (épouse) · +971 50 XXX XXXX',ar:'سارة (الزوجة) · ‎+971 50 XXX XXXX'},
+  extra:[{t:{en:'Endocrinology follow-up',fr:'Suivi en endocrinologie',ar:'متابعة الغدد الصماء'},s:{en:'Due December 2026 · to review low testosterone',fr:'Prévu en décembre 2026 · pour la testostérone basse',ar:'موعدها ديسمبر 2026 · لمراجعة انخفاض التستوستيرون'}},
+         {t:{en:'Diabetic eye exam (yearly)',fr:'Examen des yeux – diabète (annuel)',ar:'فحص العين السنوي لمرضى السكري'},s:{en:'Due February 2027',fr:'Prévu en février 2027',ar:'موعده فبراير 2027'}}],
+  reasons:[{en:'Endocrinology follow-up (diabetes, testosterone)',fr:'Suivi en endocrinologie (diabète, testostérone)',ar:'متابعة الغدد الصماء (السكري، التستوستيرون)'},{en:'Knee pain',fr:'Douleur au genou',ar:'ألم في الركبة'},{en:'Cholesterol check',fr:'Contrôle du cholestérol',ar:'فحص الكوليسترول'},{en:'General check-up',fr:'Bilan général',ar:'فحص عام'}],
+  suggest:{en:['Give me everything about my knee surgery','How has my testosterone changed?','Summarize my diabetes since diagnosis','Summarize my cholesterol history','Prepare a summary for a new doctor'],
+           fr:['Tout sur mon opération du genou','Comment ma testostérone a-t-elle évolué ?','Résume mon diabète depuis le diagnostic','Résume l’historique de mon cholestérol','Prépare un résumé pour un nouveau médecin'],
+           ar:['كل شيء عن عملية ركبتي','كيف تغيّر مستوى التستوستيرون لدي؟','لخّص حالة السكري منذ التشخيص','لخّص تاريخ الكوليسترول لدي','جهّز ملخصاً لطبيب جديد']}},
+ layla:{name:{en:'Layla',fr:'Layla',ar:'ليلى'},rel:'Daughter',ini:'LA',blood:'A+',age:11,
+  allergies:{en:'None known',fr:'Aucune connue',ar:'لا توجد حساسية معروفة'},
+  conditions:{en:'Migraine',fr:'Migraine',ar:'الصداع النصفي'},
+  contact:{en:'Ahmed (father) · +971 50 XXX XXXX',fr:'Ahmed (père) · +971 50 XXX XXXX',ar:'أحمد (الأب) · ‎+971 50 XXX XXXX'},
+  extra:[{t:{en:'Neurology follow-up',fr:'Suivi en neurologie',ar:'متابعة طبيب الأعصاب'},s:{en:'Due January 2027',fr:'Prévu en janvier 2027',ar:'موعدها يناير 2027'}}],
+  reasons:[{en:'Neurology follow-up (migraines)',fr:'Suivi en neurologie (migraines)',ar:'متابعة الأعصاب (الصداع النصفي)'},{en:'General check-up',fr:'Bilan général',ar:'فحص عام'}],
+  suggest:{en:['Summarize Layla’s migraines','What triggers her migraines?','Prepare a summary for her school nurse'],
+           fr:['Résume les migraines de Layla','Qu’est-ce qui déclenche ses migraines ?','Prépare un résumé pour l’infirmière scolaire'],
+           ar:['لخّص حالة الصداع النصفي لدى ليلى','ما الذي يسبب نوبات الصداع لديها؟','جهّز ملخصاً لممرضة المدرسة']}},
+ omar:{name:{en:'Omar',fr:'Omar',ar:'عمر'},rel:'Son',ini:'OM',blood:'O+',age:3,
+  allergies:{en:'Peanuts',fr:'Arachides',ar:'الفول السوداني'},
+  conditions:{en:'Hip dysplasia (left)',fr:'Dysplasie de la hanche (gauche)',ar:'خلع الورك التطوري (الأيسر)'},
+  contact:{en:'Ahmed (father) · +971 50 XXX XXXX',fr:'Ahmed (père) · +971 50 XXX XXXX',ar:'أحمد (الأب) · ‎+971 50 XXX XXXX'},
+  extra:[{t:{en:'Hip X-ray follow-up',fr:'Radio de contrôle de la hanche',ar:'أشعة متابعة للورك'},s:{en:'Due April 2027 · at age 4',fr:'Prévue en avril 2027 · à 4 ans',ar:'موعدها أبريل 2027 · في عمر 4 سنوات'}}],
+  reasons:[{en:'Hip check (orthopedics)',fr:'Contrôle de la hanche (orthopédie)',ar:'فحص الورك (العظام)'},{en:'Allergy follow-up',fr:'Suivi allergie',ar:'متابعة الحساسية'},{en:'General check-up',fr:'Bilan général',ar:'فحص عام'}],
+  suggest:{en:['Summarize Omar’s hip dysplasia treatment','When is his next hip check?','What allergies does Omar have?'],
+           fr:['Résume le traitement de la hanche d’Omar','Quand est son prochain contrôle de hanche ?','Quelles sont les allergies d’Omar ?'],
+           ar:['لخّص علاج خلع الورك لدى عمر','متى موعد فحص الورك القادم له؟','ما أنواع الحساسية لدى عمر؟']}}
+};
+const REL={Me:{en:'Me',fr:'Moi',ar:'أنا'},Daughter:{en:'Daughter',fr:'Fille',ar:'الابنة'},Son:{en:'Son',fr:'Fils',ar:'الابن'}};
+const LANGS={en:{label:'EN',name:'English',loc:'en-GB'},fr:{label:'FR',name:'Français',loc:'fr-FR'},ar:{label:'ع',name:'العربية',loc:'ar-u-nu-latn'}};
+const AI_LANG={en:'English',fr:'French',ar:'Arabic'};
+const TYPE_L={
+ en:{blood:'Blood test',img:'Imaging',surg:'Surgery',rx:'Prescription',rep:'Doctor report',vac:'Vaccine'},
+ fr:{blood:'Analyse de sang',img:'Imagerie',surg:'Chirurgie',rx:'Ordonnance',rep:'Compte rendu',vac:'Vaccin'},
+ ar:{blood:'تحليل دم',img:'أشعة',surg:'جراحة',rx:'وصفة طبية',rep:'تقرير طبي',vac:'لقاح'}};
+const CAT_L={
+ en:{all:'All',blood:'Blood tests',img:'Imaging',surg:'Surgeries',rx:'Prescriptions',rep:'Reports',vac:'Vaccines'},
+ fr:{all:'Tout',blood:'Analyses de sang',img:'Imagerie',surg:'Chirurgies',rx:'Ordonnances',rep:'Comptes rendus',vac:'Vaccins'},
+ ar:{all:'الكل',blood:'تحاليل الدم',img:'الأشعة',surg:'العمليات',rx:'الوصفات',rep:'التقارير',vac:'اللقاحات'}};
+const STR={
+en:{banner:"Prototype with sample data. Please don't enter real medical records.",tab_home:'Home',tab_records:'Records',tab_trends:'Trends',tab_ai:'Ask AI',
+ greet_m:'Good morning',greet_a:'Good afternoon',greet_e:'Good evening',add:'Add',card_my:'My health card',card_of:'{n}’s health card',records_n:'{n} records',blood:'Blood type',allergies:'Allergies',age:'Age',conditions:'Conditions',
+ emergency:'Emergency card',emergency_sub:'Vital info at a glance',prep:'Doctor visit prep',prep_sub:'AI summary for your doctor',
+ alerts:'Alerts & reminders',need_att:'{n} need attention',all_good:'All good',nothing:'Nothing to do right now.',by_cat:'Records by category',ask_bar:'Ask AI about this profile…',recent:'Recently added',see_all:'See all',
+ records_of:'{n}', search_ph:'Search tests, doctors, body parts',no_match:'No records match.',latest:'Latest',out_of_range:'Out of range',
+ out_range:'{k} is out of range',on_date:'{v} on {d}',refill:'Refill: {x}',overdue_since:'Overdue since {d}',due_today:'Due today',due_in:'Due in {n} days · {d}',next_blood:'Next blood test',blood_overdue:'Blood test overdue',around:'Around {m} · 6 months after the last one',was_due:'Was due {m} · 6 months after the last one',
+ trends_sub:'Results over time',test:'Test',since_first:'{p}% since first test',latest_on:'latest ({d})',first_vs_latest:'First vs latest blood test',th_test:'Test',th_change:'Change',explain_btn:'Ask AI to explain this',explain_q:'Summarize my {m} history and how it changed over time.',no_trends:'No test results with numbers yet. Add a blood test to see trends.',above:'Above {v}',below:'Below {v}',medication:'Medication',
+ ai_sub:'Searches only your records',ai_intro_t:'Ask anything about the health history',ai_intro_s:'The AI reads only the records in this passport and shows the source for every point.',reading:'Reading the records…',disc:'A summary of your records, not medical advice.',ai_unavail:'The AI feature isn’t available in this view. Open this page in the Claude app or on claude.ai to try it.',ai_rate:'Too many requests at once. Please wait a moment and try again.',ai_denied:'Wrong or missing access code. Ask the person who shared this link.',code_prompt:'Enter the access code you were given:',ai_err:'Something went wrong. Please try again.',ask_ph:'e.g. Everything about my knee',
+ notes_doc:'Notes from the document',attached:'Attached file: ',tags:'Tags',close:'Close',translate_to:'Translate',translating:'Translating…',translation:'Translation',via_scan:'Added by scan',via_email:'Received by email',
+ add_title:'Add a record',add_sub:'Choose how to add it',opt_scan:'Scan with camera',opt_scan_s:'Photograph a paper report and the AI reads it',opt_upload:'Upload a photo or PDF',opt_upload_s:'From your phone or files',opt_email:'Forward by email',opt_email_s:'Send results to your private address',opt_manual:'Enter manually',opt_manual_s:'Fill in the details yourself',
+ f_file:'Photo or PDF (optional)',f_title:'Title',f_date:'Date',f_type:'Type',f_provider:'Clinic / doctor / lab',f_tags:'Tags (comma separated)',f_results:'Results (e.g. LDL=120, HDL=50)',f_notes:'Notes',cancel:'Cancel',save:'Save',
+ ai_filled:'The AI filled this in from your document. Check it, then save.',ai_reading_doc:'The AI is reading your document…',scan_fail:'The document couldn’t be read. Please fill in the details yourself.',pdf_note:'This prototype reads photos only. For a PDF, fill in the details below.',sample_scan:'Try with a sample document',sample_filled:'Sample document read. In the real app this comes from your photo.',
+ email_title:'Your private address',email_body:'Forward emails from labs and clinics to this address. Results are filed automatically in the right profile.',copy:'Copy',copied:'Copied!',email_try:'Try it: simulate an email from a lab',email_got:'New result received by email and filed.',
+ addfam_t:'Add a family member',addfam_s:'In the full app you could add a child, parent or partner here and manage their records too.',
+ em_title:'Emergency medical information',em_meds:'Current medicines',em_contact:'Emergency contact',em_none:'None',em_qr:'Scan to see the full card',em_proto:'Prototype: not a working code',em_lock:'Show on lock screen',
+ prep_title:'Doctor visit prep',prep_intro:'Pick the reason for the visit. The AI builds a one-page summary from the records, in the language your doctor speaks.',prep_reason:'Reason for the visit',prep_other_ph:'Or type the reason',prep_lang:'Language of the summary',prep_go:'Prepare my summary',prep_working:'Preparing the summary…',print:'Print / PDF',share:'Share',back:'Back',prep_disc:'A summary of your records for your doctor, not medical advice.',prep_pick:'Pick or type a reason first.',shared:'Copied to share.'},
+fr:{banner:"Prototype avec des données d’exemple. Merci de ne pas saisir de vrais dossiers médicaux.",tab_home:'Accueil',tab_records:'Dossiers',tab_trends:'Évolution',tab_ai:'Assistant',
+ greet_m:'Bonjour',greet_a:'Bon après-midi',greet_e:'Bonsoir',add:'Ajouter',card_my:'Ma carte santé',card_of:'Carte santé de {n}',records_n:'{n} documents',blood:'Groupe sanguin',allergies:'Allergies',age:'Âge',conditions:'Pathologies',
+ emergency:'Carte d’urgence',emergency_sub:'Infos vitales en un coup d’œil',prep:'Préparer une consultation',prep_sub:'Résumé IA pour votre médecin',
+ alerts:'Alertes et rappels',need_att:'{n} à traiter',all_good:'Tout va bien',nothing:'Rien à faire pour le moment.',by_cat:'Dossiers par catégorie',ask_bar:'Poser une question à l’IA…',recent:'Ajoutés récemment',see_all:'Tout voir',
+ records_of:'{n}', search_ph:'Rechercher examens, médecins, zones du corps',no_match:'Aucun document trouvé.',latest:'Dernier',out_of_range:'Hors normes',
+ out_range:'{k} hors normes',on_date:'{v} le {d}',refill:'Renouvellement : {x}',overdue_since:'En retard depuis le {d}',due_today:'Aujourd’hui',due_in:'Dans {n} jours · {d}',next_blood:'Prochaine prise de sang',blood_overdue:'Prise de sang en retard',around:'Vers {m} · 6 mois après la dernière',was_due:'Prévue en {m} · 6 mois après la dernière',
+ trends_sub:'Les résultats dans le temps',test:'Examen',since_first:'{p} % depuis le premier examen',latest_on:'dernier ({d})',first_vs_latest:'Premier vs dernier bilan sanguin',th_test:'Examen',th_change:'Évolution',explain_btn:'Demander à l’IA d’expliquer',explain_q:'Résume l’historique de mon {m} et son évolution.',no_trends:'Pas encore de résultats chiffrés. Ajoutez une prise de sang pour voir l’évolution.',above:'Au-dessus de {v}',below:'En dessous de {v}',medication:'Traitement',
+ ai_sub:'Recherche uniquement dans vos dossiers',ai_intro_t:'Posez une question sur l’historique de santé',ai_intro_s:'L’IA lit uniquement les documents de ce passeport et indique la source de chaque point.',reading:'Lecture des dossiers…',disc:'Résumé de vos dossiers, pas un avis médical.',ai_unavail:'L’IA n’est pas disponible ici. Ouvrez cette page dans l’app Claude ou sur claude.ai pour l’essayer.',ai_rate:'Trop de demandes en même temps. Patientez un instant puis réessayez.',ai_denied:'Code d’accès manquant ou incorrect. Demandez-le à la personne qui a partagé le lien.',code_prompt:'Saisissez le code d’accès qui vous a été donné :',ai_err:'Un problème est survenu. Veuillez réessayer.',ask_ph:'ex. Tout sur mon genou',
+ notes_doc:'Notes du document',attached:'Fichier joint : ',tags:'Mots-clés',close:'Fermer',translate_to:'Traduire',translating:'Traduction…',translation:'Traduction',via_scan:'Ajouté par scan',via_email:'Reçu par e-mail',
+ add_title:'Ajouter un document',add_sub:'Choisissez comment l’ajouter',opt_scan:'Scanner avec l’appareil photo',opt_scan_s:'Photographiez un document papier, l’IA le lit',opt_upload:'Importer une photo ou un PDF',opt_upload_s:'Depuis votre téléphone ou vos fichiers',opt_email:'Transférer par e-mail',opt_email_s:'Envoyez les résultats à votre adresse privée',opt_manual:'Saisir manuellement',opt_manual_s:'Remplir les champs vous-même',
+ f_file:'Photo ou PDF (facultatif)',f_title:'Titre',f_date:'Date',f_type:'Type',f_provider:'Clinique / médecin / laboratoire',f_tags:'Mots-clés (séparés par des virgules)',f_results:'Résultats (ex. LDL=120, HDL=50)',f_notes:'Notes',cancel:'Annuler',save:'Enregistrer',
+ ai_filled:'L’IA a rempli ces champs à partir de votre document. Vérifiez, puis enregistrez.',ai_reading_doc:'L’IA lit votre document…',scan_fail:'Impossible de lire le document. Remplissez les champs vous-même.',pdf_note:'Ce prototype lit uniquement les photos. Pour un PDF, remplissez les champs ci-dessous.',sample_scan:'Essayer avec un document d’exemple',sample_filled:'Document d’exemple lu. Dans l’app, cela viendra de votre photo.',
+ email_title:'Votre adresse privée',email_body:'Transférez à cette adresse les e-mails des laboratoires et cliniques. Les résultats sont classés automatiquement dans le bon profil.',copy:'Copier',copied:'Copié !',email_try:'Essayer : simuler un e-mail de laboratoire',email_got:'Nouveau résultat reçu par e-mail et classé.',
+ addfam_t:'Ajouter un membre de la famille',addfam_s:'Dans l’app complète, vous pourrez ajouter un enfant, un parent ou un conjoint et gérer ses dossiers.',
+ em_title:'Informations médicales d’urgence',em_meds:'Traitements en cours',em_contact:'Contact d’urgence',em_none:'Aucun',em_qr:'Scannez pour voir la carte complète',em_proto:'Prototype : code non fonctionnel',em_lock:'Afficher sur l’écran de verrouillage',
+ prep_title:'Préparer une consultation',prep_intro:'Choisissez le motif de la visite. L’IA prépare un résumé d’une page à partir des dossiers, dans la langue de votre médecin.',prep_reason:'Motif de la consultation',prep_other_ph:'Ou écrivez le motif',prep_lang:'Langue du résumé',prep_go:'Préparer mon résumé',prep_working:'Préparation du résumé…',print:'Imprimer / PDF',share:'Partager',back:'Retour',prep_disc:'Résumé de vos dossiers pour votre médecin, pas un avis médical.',prep_pick:'Choisissez ou écrivez d’abord un motif.',shared:'Copié pour le partage.'},
+ar:{banner:'نموذج تجريبي ببيانات افتراضية. يُرجى عدم إدخال سجلات طبية حقيقية.',tab_home:'الرئيسية',tab_records:'السجلات',tab_trends:'المؤشرات',tab_ai:'المساعد',
+ greet_m:'صباح الخير',greet_a:'مساء الخير',greet_e:'مساء الخير',add:'إضافة',card_my:'بطاقتي الصحية',card_of:'البطاقة الصحية: {n}',records_n:'{n} سجلات',blood:'فصيلة الدم',allergies:'الحساسية',age:'العمر',conditions:'الحالات الصحية',
+ emergency:'بطاقة الطوارئ',emergency_sub:'معلومات حيوية بنظرة واحدة',prep:'التحضير لزيارة الطبيب',prep_sub:'ملخص ذكي لطبيبك',
+ alerts:'التنبيهات والتذكيرات',need_att:'{n} تحتاج انتباهاً',all_good:'كل شيء جيد',nothing:'لا شيء مطلوب الآن.',by_cat:'السجلات حسب الفئة',ask_bar:'اسأل الذكاء الاصطناعي عن هذا الملف…',recent:'أُضيفت مؤخراً',see_all:'عرض الكل',
+ records_of:'{n}', search_ph:'ابحث عن تحاليل أو أطباء أو أجزاء الجسم',no_match:'لا توجد سجلات مطابقة.',latest:'الأحدث',out_of_range:'خارج المعدل',
+ out_range:'{k} خارج المعدل الطبيعي',on_date:'{v} بتاريخ {d}',refill:'إعادة صرف: {x}',overdue_since:'متأخر منذ {d}',due_today:'موعده اليوم',due_in:'بعد {n} أيام · {d}',next_blood:'تحليل الدم القادم',blood_overdue:'تحليل الدم متأخر',around:'حوالي {m} · بعد 6 أشهر من آخر تحليل',was_due:'كان موعده {m} · بعد 6 أشهر من آخر تحليل',
+ trends_sub:'النتائج عبر الزمن',test:'التحليل',since_first:'{p}% منذ أول تحليل',latest_on:'الأحدث ({d})',first_vs_latest:'أول تحليل دم مقابل آخر تحليل',th_test:'التحليل',th_change:'التغيّر',explain_btn:'اطلب من الذكاء الاصطناعي الشرح',explain_q:'لخّص تاريخ {m} لدي وكيف تغيّر مع الوقت.',no_trends:'لا توجد نتائج رقمية بعد. أضف تحليل دم لرؤية المؤشرات.',above:'أعلى من {v}',below:'أقل من {v}',medication:'بدء العلاج',
+ ai_sub:'يبحث في سجلاتك فقط',ai_intro_t:'اسأل أي شيء عن التاريخ الصحي',ai_intro_s:'يقرأ الذكاء الاصطناعي السجلات الموجودة في هذا الجواز فقط ويُظهر مصدر كل معلومة.',reading:'جارٍ قراءة السجلات…',disc:'ملخص لسجلاتك، وليس نصيحة طبية.',ai_unavail:'ميزة الذكاء الاصطناعي غير متاحة هنا. افتح الصفحة في تطبيق Claude أو على claude.ai لتجربتها.',ai_rate:'طلبات كثيرة في وقت واحد. انتظر قليلاً ثم حاول مجدداً.',ai_denied:'رمز الدخول غير صحيح أو مفقود. اطلبه من الشخص الذي شارك الرابط.',code_prompt:'أدخل رمز الدخول الذي حصلت عليه:',ai_err:'حدث خطأ. حاول مرة أخرى.',ask_ph:'مثلاً: كل شيء عن ركبتي',
+ notes_doc:'ملاحظات من المستند',attached:'ملف مرفق: ',tags:'الوسوم',close:'إغلاق',translate_to:'ترجمة',translating:'جارٍ الترجمة…',translation:'الترجمة',via_scan:'أُضيف بالمسح',via_email:'وصل عبر البريد',
+ add_title:'إضافة سجل',add_sub:'اختر طريقة الإضافة',opt_scan:'المسح بالكاميرا',opt_scan_s:'صوّر تقريراً ورقياً ويقرأه الذكاء الاصطناعي',opt_upload:'رفع صورة أو ملف PDF',opt_upload_s:'من هاتفك أو ملفاتك',opt_email:'إعادة التوجيه بالبريد',opt_email_s:'أرسل النتائج إلى عنوانك الخاص',opt_manual:'إدخال يدوي',opt_manual_s:'املأ التفاصيل بنفسك',
+ f_file:'صورة أو PDF (اختياري)',f_title:'العنوان',f_date:'التاريخ',f_type:'النوع',f_provider:'العيادة / الطبيب / المختبر',f_tags:'الوسوم (مفصولة بفواصل)',f_results:'النتائج (مثلاً LDL=120, HDL=50)',f_notes:'ملاحظات',cancel:'إلغاء',save:'حفظ',
+ ai_filled:'ملأ الذكاء الاصطناعي هذه الحقول من مستندك. راجعها ثم احفظ.',ai_reading_doc:'الذكاء الاصطناعي يقرأ مستندك…',scan_fail:'تعذّرت قراءة المستند. يُرجى ملء التفاصيل بنفسك.',pdf_note:'هذا النموذج يقرأ الصور فقط. لملف PDF، املأ التفاصيل أدناه.',sample_scan:'جرّب بمستند تجريبي',sample_filled:'تمت قراءة المستند التجريبي. في التطبيق الحقيقي تأتي البيانات من صورتك.',
+ email_title:'عنوانك الخاص',email_body:'أعد توجيه رسائل المختبرات والعيادات إلى هذا العنوان، وسيتم تصنيف النتائج تلقائياً في الملف الصحيح.',copy:'نسخ',copied:'تم النسخ!',email_try:'جرّب: محاكاة بريد من مختبر',email_got:'وصلت نتيجة جديدة عبر البريد وتم تصنيفها.',
+ addfam_t:'إضافة فرد من العائلة',addfam_s:'في التطبيق الكامل يمكنك إضافة طفل أو والد أو زوج وإدارة سجلاته أيضاً.',
+ em_title:'معلومات طبية للطوارئ',em_meds:'الأدوية الحالية',em_contact:'جهة الاتصال للطوارئ',em_none:'لا يوجد',em_qr:'امسح لعرض البطاقة كاملة',em_proto:'نموذج تجريبي: رمز غير فعّال',em_lock:'عرض على شاشة القفل',
+ prep_title:'التحضير لزيارة الطبيب',prep_intro:'اختر سبب الزيارة، وسيجهّز الذكاء الاصطناعي ملخصاً من صفحة واحدة من السجلات، باللغة التي يتحدثها طبيبك.',prep_reason:'سبب الزيارة',prep_other_ph:'أو اكتب السبب',prep_lang:'لغة الملخص',prep_go:'جهّز ملخصي',prep_working:'جارٍ تجهيز الملخص…',print:'طباعة / PDF',share:'مشاركة',back:'رجوع',prep_disc:'ملخص من سجلاتك لطبيبك، وليس نصيحة طبية.',prep_pick:'اختر سبباً أو اكتبه أولاً.',shared:'تم النسخ للمشاركة.'}
+};
+
+const SAMPLE_RECORDS=[
+// ---------- Ahmed: blood tests (5 over 5 years) ----------
+{id:'B1',profile:'ahmed',date:'2022-02-14',type:'blood',title:'Annual blood test',provider:'Marina Diagnostic Lab, Dubai Marina',tags:['cholesterol','diabetes','testosterone'],values:{'Fasting glucose':96,HbA1c:5.6,LDL:165,HDL:39,'Total cholesterol':248,Triglycerides:205,Testosterone:620},notes:'Cholesterol high: LDL 165 and total 248. Blood sugar normal. Testosterone normal. Advice: low-fat diet and exercise, repeat in 12 months.'},
+{id:'B2',profile:'ahmed',date:'2022-10-18',type:'blood',title:'Blood test – high sugar symptoms',provider:'Creek Medical Centre Lab, Deira',tags:['diabetes','cholesterol','testosterone'],values:{'Fasting glucose':285,HbA1c:9.4,LDL:172,HDL:38,'Total cholesterol':254,Triglycerides:198,Testosterone:600},notes:'Very high blood sugar (HbA1c 9.4). GAD antibodies positive, C-peptide low – consistent with type 1 diabetes. Cholesterol still high. Testosterone normal.'},
+{id:'B3',profile:'ahmed',date:'2023-11-06',type:'blood',title:'Diabetes + lipid follow-up',provider:'Marina Diagnostic Lab, Dubai Marina',tags:['diabetes','cholesterol','testosterone'],values:{'Fasting glucose':142,HbA1c:7.4,LDL:178,HDL:40,'Total cholesterol':258,Triglycerides:190,Testosterone:585},notes:'Sugar much better on insulin. LDL highest so far at 178 – doctor recommends cholesterol medication. Testosterone normal.'},
+{id:'B4',profile:'ahmed',date:'2025-03-10',type:'blood',title:'Diabetes + lipid follow-up',provider:'Marina Diagnostic Lab, Dubai Marina',tags:['diabetes','cholesterol','testosterone'],values:{'Fasting glucose':128,HbA1c:7.0,LDL:118,HDL:44,'Total cholesterol':192,Triglycerides:150,Testosterone:410},notes:'Cholesterol now in range on statin. HbA1c 7.0. Testosterone lower than before (410, was 585) – still within range, recheck next test.'},
+{id:'B5',profile:'ahmed',date:'2026-10-08',type:'blood',title:'Diabetes + lipid + hormone panel',provider:'Creek Medical Centre Lab, Deira',tags:['diabetes','cholesterol','testosterone'],values:{'Fasting glucose':121,HbA1c:6.9,LDL:112,HDL:45,'Total cholesterol':186,Triglycerides:142,Testosterone:290},notes:'Testosterone decreased again to 290 – now below normal range. Referred to endocrinology. Cholesterol stable in range. HbA1c 6.9.'},
+// ---------- Ahmed: knee ----------
+{id:'K1',profile:'ahmed',date:'2022-03-02',type:'img',title:'Knee X-ray (left)',provider:'Downtown Imaging Center, Business Bay',tags:['knee','injury'],values:{},notes:'Twisting injury playing football on 27 Feb 2022. No fracture. Joint swelling (effusion). MRI recommended.'},
+{id:'K2',profile:'ahmed',date:'2022-03-09',type:'img',title:'Knee MRI (left)',provider:'Downtown Imaging Center, Business Bay',tags:['knee','injury'],values:{},notes:'Complete tear of the anterior cruciate ligament (ACL). Tear of the medial meniscus. Bone bruising.'},
+{id:'K3',profile:'ahmed',date:'2022-03-21',type:'rep',title:'Pre-op orthopedic report',provider:'Dr. Khalid Mansour – Gulf Orthopedic & Sports Hospital, Al Barsha',tags:['knee','surgery'],values:{},notes:'Plan: arthroscopic ACL reconstruction (hamstring graft) and meniscus repair. Fit for surgery. Penicillin allergy noted – alternative antibiotic to be used. Pre-op blood and ECG normal.'},
+{id:'K4',profile:'ahmed',date:'2022-04-05',type:'surg',title:'Knee surgery – ACL reconstruction',provider:'Gulf Orthopedic & Sports Hospital, Al Barsha',tags:['knee','surgery'],values:{},notes:'Arthroscopic ACL reconstruction + medial meniscus repair, left knee. General anesthesia. No complications. Discharged next day with crutches and knee brace.'},
+{id:'K5',profile:'ahmed',date:'2022-04-19',type:'rep',title:'Post-op orthopedic report',provider:'Dr. Khalid Mansour – Gulf Orthopedic & Sports Hospital, Al Barsha',tags:['knee','surgery'],values:{},notes:'Wound healed, stitches removed. Knee bending to 90°. Start physiotherapy. No running for 4 months; return to football around 9 months.'},
+{id:'K6',profile:'ahmed',date:'2022-04-19',type:'rx',title:'Physiotherapy prescription',provider:'Dr. Khalid Mansour – Gulf Orthopedic & Sports Hospital',tags:['knee','physiotherapy'],values:{},notes:'Post-ACL rehabilitation: 24 sessions, 2 per week. Focus: range of motion, quadriceps strength, balance.'},
+{id:'K7',profile:'ahmed',date:'2022-08-04',type:'rep',title:'Physiotherapy discharge summary',provider:'Jumeirah Physio & Rehab Clinic',tags:['knee','physiotherapy'],values:{},notes:'24 sessions completed (26 Apr – 4 Aug 2022). Full range of motion. Strength 90% of the other leg. Home exercises 3x per week. Cleared for jogging.'},
+// ---------- Ahmed: shoulder ----------
+{id:'S1',profile:'ahmed',date:'2024-06-12',type:'img',title:'Shoulder X-ray (right)',provider:'Downtown Imaging Center, Business Bay',tags:['shoulder'],values:{},notes:'Right shoulder pain after padel. No fracture or dislocation. Mild wear of the AC joint. Rest and anti-inflammatory gel advised.'},
+// ---------- Ahmed: diabetes + meds ----------
+{id:'D1',profile:'ahmed',date:'2022-10-20',type:'rep',title:'Endocrinology report – diabetes diagnosis',provider:'Dr. Sara Haddad – Creek Medical Centre, Deira',tags:['diabetes'],values:{},notes:'Diagnosis: type 1 diabetes. Started on insulin. Referred to diabetes educator. Blood sugar check 4 times a day.'},
+{id:'M1',profile:'ahmed',date:'2022-10-20',type:'rx',title:'Insulin (type 1 diabetes)',provider:'Dr. Sara Haddad – Creek Medical Centre',tags:['diabetes','medication'],values:{},notes:'Long-acting insulin once daily at night + rapid-acting insulin with meals, dose per carb counting plan. Glucose meter and strips. On insulin since October 2022.',active:true,refill:'2026-11-25'},
+{id:'M2',profile:'ahmed',date:'2023-11-12',type:'rx',title:'Cholesterol medication (statin)',provider:'Dr. Sara Haddad – Creek Medical Centre',tags:['cholesterol','medication'],values:{},notes:'Statin once daily at night. Recheck lipids in 6–12 months.',active:true,refill:'2026-12-20'},
+{id:'V1',profile:'ahmed',date:'2026-09-22',type:'vac',title:'Flu vaccine',provider:'Creek Medical Centre, Deira',tags:['vaccine','flu'],values:{},notes:'Seasonal flu vaccine, recommended yearly for people with diabetes.'},
+
+// ---------- Layla (11): migraines ----------
+{id:'L1',profile:'layla',date:'2024-11-18',type:'rep',title:'Pediatric visit – frequent headaches',provider:'Dr. Mona Saleh – Al Safa Kids Clinic, Jumeirah',tags:['headache','migraine'],values:{},notes:'Headaches about 6 times a month, with nausea and light sensitivity, often after school. Referred to pediatric neurology. Start a headache diary.'},
+{id:'L2',profile:'layla',date:'2025-02-11',type:'rep',title:'Pediatric neurology – migraine diagnosis',provider:'Dr. Rami Aziz – Children’s Neuro Clinic, Healthcare City',tags:['migraine'],values:{},notes:'Diagnosis: migraine without aura. Normal neurological exam. Triggers: skipped meals, poor sleep, long screen time. Brain MRI ordered to be safe.'},
+{id:'L3',profile:'layla',date:'2025-02-25',type:'img',title:'Brain MRI',provider:'Downtown Imaging Center, Business Bay',tags:['migraine'],values:{},notes:'Normal brain MRI. No abnormality found.'},
+{id:'L4',profile:'layla',date:'2025-02-25',type:'rx',title:'Migraine plan',provider:'Dr. Rami Aziz – Children’s Neuro Clinic',tags:['migraine','medication'],values:{},notes:'Pain relief at the start of a migraine, as directed by the doctor. Rest in a dark, quiet room. Regular meals, water and sleep routine. Continue headache diary.',active:true},
+{id:'L5',profile:'layla',date:'2026-01-14',type:'rep',title:'Neurology follow-up',provider:'Dr. Rami Aziz – Children’s Neuro Clinic, Healthcare City',tags:['migraine'],values:{},notes:'Migraines reduced from about 6 to 2 per month with routine changes. No daily medication needed. Review in 12 months.'},
+{id:'L6',profile:'layla',date:'2026-09-03',type:'vac',title:'Flu vaccine',provider:'School Clinic',tags:['vaccine','flu'],values:{},notes:'Seasonal flu vaccine 2026–27.'},
+
+// ---------- Omar (3): hip dysplasia ----------
+{id:'O1',profile:'omar',date:'2023-05-20',type:'img',title:'Newborn hip ultrasound',provider:'Downtown Imaging Center, Business Bay',tags:['hip'],values:{},notes:'Age 3 weeks. Left hip shallow and unstable – developmental dysplasia of the hip (DDH). Right hip normal.'},
+{id:'O2',profile:'omar',date:'2023-05-24',type:'rep',title:'Pediatric orthopedic report',provider:'Dr. Youssef Karim – Gulf Orthopedic & Sports Hospital, Al Barsha',tags:['hip'],values:{},notes:'Diagnosis: left hip dysplasia. Treatment: Pavlik harness, worn full-time for about 12 weeks. Weekly checks at first.'},
+{id:'O3',profile:'omar',date:'2023-08-22',type:'img',title:'Hip ultrasound – follow-up',provider:'Downtown Imaging Center, Business Bay',tags:['hip'],values:{},notes:'Left hip now stable and well formed. Harness stopped.'},
+{id:'O4',profile:'omar',date:'2024-10-15',type:'img',title:'Pelvis X-ray',provider:'Gulf Orthopedic & Sports Hospital, Al Barsha',tags:['hip'],values:{},notes:'Age 18 months. Both hips developing normally. Repeat X-ray at age 4 to confirm.'},
+{id:'O5',profile:'omar',date:'2024-05-02',type:'vac',title:'MMR vaccine (1st dose)',provider:'Al Safa Kids Clinic, Jumeirah',tags:['vaccine'],values:{},notes:'Measles, mumps, rubella – first dose. No reaction.'},
+{id:'O6',profile:'omar',date:'2025-07-09',type:'rep',title:'Allergy clinic – peanut allergy',provider:'Dr. Hana Farouk – Allergy Center, Healthcare City',tags:['allergy'],values:{},notes:'Skin test positive for peanut. Avoid peanuts. Emergency plan given to parents and nursery.'}
+];
+let PROFILES=SAMPLE_PROFILES, records=SAMPLE_RECORDS;
+
+const state={mode:'auth',owner:'ahmed',account:null,auth:{view:'choose'},profile:'ahmed',tab:'auth',filter:'all',search:'',metric:'LDL',chat:[],busy:false,lang:'en',checks:{},prep:{reason:null,other:'',lang:'en',text:'',busy:false,done:false},lock:true};
+let sampleFn=null,canImages=false;
+
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=o=>o==null?'':typeof o==='string'?o:(o[state.lang]||o.en);
+const t=(k,vars)=>{let s=(STR[state.lang]&&STR[state.lang][k])||STR.en[k]||k;if(vars)for(const[a,b]of Object.entries(vars))s=s.split('{'+a+'}').join(b);return s;};
+const loc=()=>LANGS[state.lang].loc;
+const fmtDate=d=>new Date(d+'T00:00:00').toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'});
+const fmtMonth=d=>d.toLocaleDateString(loc(),{month:'long',year:'numeric'});
+const mine=()=>records.filter(r=>r.profile===state.profile);
+const me=()=>PROFILES[state.profile];
+const pname=p=>L(p.name);
+const TODAY=new Date().toISOString().slice(0,10);
+const sorted=()=>[...mine()].sort((a,b)=>b.date.localeCompare(a.date));
+const tl=k=>TYPE_L[state.lang][k];
+const ICON_X={
+ sos:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M12 9v6M9 12h6"/></svg>',
+ steth:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>',
+ cam:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ up:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>',
+ mail:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+ pen:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+ back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flip"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+const EMAIL_ADDR={ahmed:'ahmed.k7q2@inbox.healthpassport.app',layla:'layla.k7q2@inbox.healthpassport.app',omar:'omar.k7q2@inbox.healthpassport.app'};
+
+function dots(n,id){if(n<2)return'';return`<div class="dots" id="dots-${id}" aria-hidden="true">${Array.from({length:n},(_,i)=>`<span class="${i===0?'on':''}"></span>`).join('')}</div>`;}
+function wireCarousels(){document.querySelectorAll('.carousel').forEach(c=>{const d=document.getElementById('dots-'+c.dataset.car);if(!d)return;const upd=()=>{const w=c.firstElementChild?c.firstElementChild.getBoundingClientRect().width+10:1;const i=Math.min(d.children.length-1,Math.round(Math.abs(c.scrollLeft)/w));[...d.children].forEach((s,k)=>s.classList.toggle('on',k===i));};c.addEventListener('scroll',upd,{passive:true});});}
+function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2600);}
+
+function flagBad(r){for(const [k,v] of Object.entries(r.values||{})){const g=RANGES[k];if(!g)continue;if((g.high&&v>g.high)||(g.low&&v<g.low))return true;}return false;}
+
+function viaBadge(r){return r.via==='scan'?`<span class="badge info">${t('via_scan')}</span>`:r.via==='email'?`<span class="badge info">${t('via_email')}</span>`:'';}
+
+function renderRecords(){
+ const q=state.search.toLowerCase();
+ const list=sorted().filter(r=>(state.filter==='all'||r.type===state.filter)&&(!q||[r.title,r.provider,r.notes,...r.tags].join(' ').toLowerCase().includes(q)));
+ const latestBlood=(sorted().find(x=>x.type==='blood')||{}).id;
+ let html=`<div class="top"><div><div class="muted small">${esc(pname(me()))}</div><h1>${t('tab_records')}</h1></div><div class="avatar" aria-hidden="true">${me().ini}</div></div>
+ <label class="search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6B66" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sr">${t('search_ph')}</span><input id="search" placeholder="${esc(t('search_ph'))}" value="${esc(state.search)}"></label>
+ <div class="chips">${['all','blood','img','surg','rx','rep','vac'].map(k=>`<button type="button" class="chip ${state.filter===k?'on':''}" data-filter="${k}">${CAT_L[state.lang][k]}</button>`).join('')}</div>`;
+ if(!list.length)html+=`<div class="empty">${t('no_match')}</div>`;
+ let yr='';
+ list.forEach(r=>{const y=r.date.slice(0,4);if(y!==yr){yr=y;html+=`<div class="year">${y}</div>`;}
+  const badge=r.via?viaBadge(r):r.id===latestBlood?`<span class="badge good">${t('latest')}</span>`:flagBad(r)?`<span class="badge bad">${t('out_of_range')}</span>`:'';
+  html+=`<button type="button" class="rec" data-open="${r.id}"><div class="ic ${r.type}" aria-hidden="true">${ICONS[r.type]}</div><div style="flex:1;min-width:0"><div class="t" dir="auto">${esc(r.title)}</div><div class="s" dir="auto">${fmtDate(r.date)} · ${esc(r.provider)}</div></div>${badge}</button>`;});
+ return html;
+}
+
+function alerts(){
+ const out=[];const all=sorted();
+ const seen={};all.forEach(r=>Object.entries(r.values||{}).forEach(([k,v])=>{if(seen[k])return;seen[k]=r;const g=RANGES[k]||{};if((g.high&&v>g.high)||(g.low&&v<g.low))out.push({kind:'bad',t:t('out_range',{k}),s:t('on_date',{v:`${v} ${g.unit||''}`.trim(),d:fmtDate(r.date)}),open:r.id,icon:'!'});}));
+ all.filter(r=>r.type==='rx'&&r.active&&r.refill).forEach(r=>{const days=Math.round((new Date(r.refill)-new Date(TODAY))/864e5);if(days<=14)out.push({kind:days<0?'bad':'warn',t:t('refill',{x:r.title}),s:days<0?t('overdue_since',{d:fmtDate(r.refill)}):days===0?t('due_today'):t('due_in',{n:days,d:fmtDate(r.refill)}),open:r.id,icon:'rx'});});
+ const lb=all.find(r=>r.type==='blood');
+ if(lb){const d=new Date(lb.date+'T00:00:00');d.setMonth(d.getMonth()+6);const over=d.toISOString().slice(0,10)<TODAY;
+  out.push({kind:over?'warn':'info',t:over?t('blood_overdue'):t('next_blood'),s:over?t('was_due',{m:fmtMonth(d)}):t('around',{m:fmtMonth(d)}),open:lb.id,icon:'blood'});}
+ (me().extra||[]).forEach(x=>out.push({kind:'info',t:L(x.t),s:L(x.s),icon:'cal'}));
+ const order={bad:0,warn:1,info:2};return out.sort((a,b)=>order[a.kind]-order[b.kind]);
+}
+
+function renderHome(){
+ const p=me();const all=sorted();
+ const hour=new Date().getHours();const greet=hour<12?t('greet_m'):hour<18?t('greet_a'):t('greet_e');
+ const counts={};all.forEach(r=>counts[r.type]=(counts[r.type]||0)+1);
+ const al=alerts();const nBad=al.filter(a=>a.kind!=='info').length;
+ const dotStyle={bad:'background:#FBE9DD;color:#A4470F',warn:'background:#FCEFD2;color:#8A5A00',info:'background:var(--tint);color:var(--accent)'};
+ const dotIcon=a=>a.icon==='!'?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>':a.icon==='cal'?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>':ICONS[a.icon];
+ return`<div class="top"><div><div class="muted small">${greet},</div><h1>${esc(pname(PROFILES[state.owner]))}</h1></div><button type="button" class="avatar" data-acct aria-label="${esc(at('acct_t'))}">${esc(PROFILES[state.owner].ini)}</button></div>
+
+ <div class="fam" role="group" aria-label="Family">
+  ${Object.entries(PROFILES).map(([k,v])=>`<button type="button" data-profile="${k}" class="${state.profile===k?'on':''}" aria-pressed="${state.profile===k}"><span class="av">${v.ini}</span>${esc(v.rel==='Me'?L(REL.Me):pname(v))}</button>`).join('')}
+  <button type="button" aria-label="${esc(t('addfam_t'))}" data-addfam><span class="av" style="border-style:dashed;color:var(--muted)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${t('add')}</button>
+ </div>
+
+ <div class="card" style="background:var(--accent);border-color:var(--accent);color:#fff">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-weight:600">${p.rel==='Me'?t('card_my'):esc(t('card_of',{n:pname(p)}))}</span><span class="small" style="opacity:.85">${t('records_n',{n:all.length})}</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+   <div><div class="small" style="opacity:.8">${t('blood')}</div><div style="font-weight:600;font-size:17px" dir="ltr">${esc(p.blood)}</div></div>
+   <div><div class="small" style="opacity:.8">${t('allergies')}</div><div style="font-weight:600;font-size:17px">${esc(L(p.allergies))}</div></div>
+   <div><div class="small" style="opacity:.8">${t('age')}</div><div style="font-weight:600;font-size:17px">${p.age}</div></div>
+  </div>
+  <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25)"><div class="small" style="opacity:.8">${t('conditions')}</div><div style="font-weight:600;font-size:15px">${esc(L(p.conditions))}</div></div>
+ </div>
+
+ <div class="quick">
+  <button type="button" class="qbtn sos" data-emergency><span class="ic" aria-hidden="true">${ICON_X.sos}</span><span><span class="qt">${t('emergency')}</span><span class="qs">${t('emergency_sub')}</span></span></button>
+  <button type="button" class="qbtn" data-tab="prep"><span class="ic" aria-hidden="true">${ICON_X.steth}</span><span><span class="qt">${t('prep')}</span><span class="qs">${t('prep_sub')}</span></span></button>
+ </div>
+
+
+ <div style="display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 10px"><h2 style="font-size:18px">${t('alerts')}</h2>${nBad?`<span class="badge bad">${t('need_att',{n:nBad})}</span>`:`<span class="badge good">${t('all_good')}</span>`}</div>
+ ${al.length?`<div class="carousel" data-car="al">${al.map(a=>`<button type="button" class="alert slide ${a.kind==='bad'?'bad':''}" ${a.open?`data-open="${a.open}"`:''}><span class="dot" style="${dotStyle[a.kind]}" aria-hidden="true">${dotIcon(a)}</span><span class="slt">${esc(a.t)}</span><span class="muted small">${esc(a.s)}</span></button>`).join('')}</div>${dots(al.length,'al')}`:`<div class="card muted small">${t('nothing')}</div>`}
+
+ ${all.length?'':`<div class="note" style="margin-top:14px">${at('empty_home')}</div>`}
+ ${renderChecks()}
+
+ <h2 style="font-size:18px;margin:18px 0 10px">${t('by_cat')}</h2>
+ <div class="cats">${Object.keys(TYPE_L.en).map(k=>`<button type="button" class="cat" data-cat="${k}"><span class="ic ${k}" style="width:36px;height:36px;border-radius:10px" aria-hidden="true">${ICONS[k]}</span><span class="n">${counts[k]||0}</span><span class="small muted" style="margin-top:-6px">${CAT_L[state.lang][k]}</span></button>`).join('')}</div>
+
+ <button type="button" data-tab="ai" class="askbar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F7B6C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/></svg><span class="muted" style="font-size:15px">${t('ask_bar')}</span></button>
+
+ <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><h2 style="font-size:18px">${t('recent')}</h2><button type="button" data-cat="all" class="link">${t('see_all')}</button></div>
+ ${all.slice(0,3).map(r=>`<button type="button" class="rec" data-open="${r.id}"><div class="ic ${r.type}" aria-hidden="true">${ICONS[r.type]}</div><div style="flex:1;min-width:0"><div class="t" dir="auto">${esc(r.title)}</div><div class="s" dir="auto">${fmtDate(r.date)} · ${esc(r.provider)}</div></div>${viaBadge(r)}</button>`).join('')}`;
+}
+
+function series(metric){return mine().filter(r=>r.values&&r.values[metric]!=null).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>({r,v:r.values[metric]}));}
+
+function chart(metric){
+ const s=series(metric);if(!s.length)return'';
+ const W=340,H=170,pl=30,pr=14,pt=14,pb=30;const g=RANGES[metric]||{};
+ const vals=s.map(p=>p.v).concat([g.high,g.low].filter(Boolean));let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.2||10;lo=Math.max(0,lo-pad);hi=hi+pad;
+ const x=i=>s.length===1?W/2:pl+i*(W-pl-pr)/(s.length-1);const y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
+ let svg=`<svg dir="ltr" role="img" aria-label="${esc(metric)}: ${s.map(p=>p.r.date.slice(0,4)+' '+p.v).join(', ')}" viewBox="0 0 ${W} ${H}" width="100%">`;
+ if(g.high){svg+=`<rect x="${pl}" y="${pt}" width="${W-pl-pr}" height="${Math.max(0,y(g.high)-pt)}" fill="#FBE9DD" opacity=".6"/><line x1="${pl}" x2="${W-pr}" y1="${y(g.high)}" y2="${y(g.high)}" stroke="#E6A27A" stroke-dasharray="4 4"/><text x="${W-pr}" y="${y(g.high)-5}" text-anchor="end" font-size="11" fill="#A4470F">${esc(t('above',{v:g.high}))}</text>`;}
+ if(g.low){svg+=`<rect x="${pl}" y="${y(g.low)}" width="${W-pl-pr}" height="${Math.max(0,H-pb-y(g.low))}" fill="#FBE9DD" opacity=".6"/><line x1="${pl}" x2="${W-pr}" y1="${y(g.low)}" y2="${y(g.low)}" stroke="#E6A27A" stroke-dasharray="4 4"/><text x="${W-pr}" y="${y(g.low)+14}" text-anchor="end" font-size="11" fill="#A4470F">${esc(t('below',{v:g.low}))}</text>`;}
+ const tg=METRIC_TAG[metric];const rx=tg&&mine().find(r=>r.type==='rx'&&r.tags.includes(tg));
+ if(rx&&s.length>1){const i=s.findIndex(p=>p.r.date>rx.date);if(i>0){const xm=(x(i-1)+x(i))/2;svg+=`<line x1="${xm}" x2="${xm}" y1="${pt}" y2="${H-pb}" stroke="#A4470F" stroke-dasharray="2 3"/><text x="${xm-4}" y="${H-pb-6}" text-anchor="end" font-size="10.5" fill="#A4470F">${esc(t('medication'))}</text>`;}}
+ svg+=`<polyline points="${s.map((p,i)=>x(i)+','+y(p.v)).join(' ')}" fill="none" stroke="#0F7B6C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+ s.forEach((p,i)=>{const last=i===s.length-1;svg+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="${last?6:5}" fill="${last?'#0F7B6C':'#fff'}" stroke="#0F7B6C" stroke-width="3"/><text x="${x(i)}" y="${y(p.v)-11}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#13201C">${p.v}</text><text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#5A6B66">${new Date(p.r.date+'T00:00:00').toLocaleDateString(loc(),{month:'short',year:'2-digit'})}</text>`;});
+ return svg+'</svg>';
+}
+
+function renderTrends(){
+ const metrics=Object.keys(RANGES).filter(m=>series(m).length);
+ const head=`<div class="top"><div><div class="muted small">${esc(pname(me()))}</div><h1>${t('tab_trends')}</h1></div></div>`;
+ if(!metrics.length)return head+`<div class="empty">${t('no_trends')}</div>`;
+ if(!metrics.includes(state.metric))state.metric=metrics[0];
+ const s=series(state.metric);const g=RANGES[state.metric];const first=s[0],last=s[s.length-1];
+ const pc=Math.abs(Math.round((last.v-first.v)/first.v*100));
+ let html=head+`<label class="f" for="metric">${t('test')}</label><select id="metric">${metrics.map(m=>`<option ${m===state.metric?'selected':''}>${m}</option>`).join('')}</select><div style="height:14px"></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-weight:600">${esc(state.metric)}</span>${s.length>1?`<span class="small ${((last.v-first.v)>0)===(g.dir==='high')?'down':'up'}">${last.v>first.v?'↑':'↓'} ${t('since_first',{p:pc})}</span>`:''}</div>
+ <div style="display:flex;align-items:baseline;gap:6px;margin:6px 0 4px"><span class="big">${last.v}</span><span class="muted small">${g.unit} · ${t('latest_on',{d:fmtDate(last.r.date)})}</span></div>${chart(state.metric)}</div>`;
+ const blood=mine().filter(r=>r.type==='blood').sort((a,b)=>a.date.localeCompare(b.date));
+ if(blood.length>1){const a=blood[0],b=blood[blood.length-1];const keys=Object.keys(b.values).filter(k=>a.values[k]!=null);
+  const my=d=>new Date(d+'T00:00:00').toLocaleDateString(loc(),{month:'short',year:'numeric'});
+  if(keys.length){html+=`<div class="card"><h2 style="font-size:17px;margin-bottom:6px">${t('first_vs_latest')}</h2><table><thead><tr><th>${t('th_test')}</th><th>${my(a.date)}</th><th>${my(b.date)}</th><th>${t('th_change')}</th></tr></thead><tbody>${keys.map(k=>{const d=b.values[k]-a.values[k];const good=(d>0)===(RANGES[k]?.dir==='high');return`<tr><td style="font-weight:600">${esc(k)}</td><td>${a.values[k]}</td><td>${b.values[k]}</td><td class="${d===0?'':good?'down':'up'}">${d>0?'↑':d<0?'↓':''} ${+Math.abs(d).toFixed(1)}</td></tr>`}).join('')}</tbody></table></div>`;}}
+ html+=`<button class="btn" type="button" data-ask="${esc(t('explain_q',{m:state.metric}))}">${t('explain_btn')}</button>`;
+ return html;
+}
+
+function aiHtml(text){
+ const lines=esc(text).split('\n');let out='',inList=false;
+ for(let l of lines){l=l.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\[([A-Z]{1,2}\d+)\]/g,(m,id)=>records.find(r=>r.id===id)?`<button type="button" class="src" data-open="${id}" aria-label="${id}">${id}</button>`:m);
+  if(/^\s*[-•*]\s+/.test(l)){if(!inList){out+='<ul>';inList=true;}out+='<li>'+l.replace(/^\s*[-•*]\s+/,'')+'</li>';}
+  else{if(inList){out+='</ul>';inList=false;}if(l.trim())out+='<p>'+l.replace(/^#+\s*/,'')+'</p>';}}
+ if(inList)out+='</ul>';return out;
+}
+
+function renderAI(){
+ let html=`<div class="top"><div><div class="muted small">${esc(pname(me()))}</div><h1>${t('tab_ai')}</h1><div class="muted small">${t('ai_sub')}</div></div></div>`;
+ if(!state.chat.length){html+=`<div class="card"><p style="margin:0 0 4px;font-weight:600">${t('ai_intro_t')}</p><p class="muted small" style="margin:0">${t('ai_intro_s')}</p></div>
+ <div class="suggest">${(L(me().suggest||GENERIC_SUGGEST)||[]).map(s=>`<button type="button" data-ask="${esc(s)}">${esc(s)}</button>`).join('')}<button type="button" data-tab="prep" class="hl">${ICON_X.steth}<span>${t('prep')}</span></button></div>`;}
+ html+='<div class="chat">';
+ state.chat.forEach(m=>{html+=m.role==='user'?`<div class="me" dir="auto">${esc(m.content)}</div>`:`<div class="ai" dir="auto">${m.content?aiHtml(m.content):`<span class="thinking">${t('reading')}</span>`}${m.done?`<div class="disc">${t('disc')}</div>`:''}</div>`;});
+ html+='</div><div style="height:70px"></div>';
+ return html;
+}
+
+function renderPrep(){
+ const p=me();const P=state.prep;
+ const reasons=(p.reasons||GENERIC_REASONS)||[];
+ let html=`<div class="top"><div style="display:flex;align-items:center;gap:6px"><button type="button" class="iconbtn" data-tab="home" aria-label="${t('back')}">${ICON_X.back}</button><div><div class="muted small">${esc(pname(p))}</div><h1 style="font-size:24px">${t('prep_title')}</h1></div></div></div>
+ <p class="muted" style="margin:0 0 14px;line-height:1.45">${t('prep_intro')}</p>
+ <div class="noprint"><label class="f">${t('prep_reason')}</label>
+ <div class="chips wrap">${reasons.map((r,i)=>`<button type="button" class="chip ${P.reason===i?'on':''}" data-reason="${i}">${esc(L(r))}</button>`).join('')}</div>
+ <input class="in" id="prepOther" placeholder="${esc(t('prep_other_ph'))}" value="${esc(P.other)}" style="margin-top:8px">
+ <label class="f">${t('prep_lang')}</label>
+ <div class="seg">${Object.entries(LANGS).map(([k,v])=>`<button type="button" class="${P.lang===k?'on':''}" data-preplang="${k}">${v.name}</button>`).join('')}</div>
+ <div style="height:14px"></div>
+ <button class="btn" type="button" id="prepGo" ${P.busy?'disabled':''}>${P.busy?t('prep_working'):t('prep_go')}</button></div>`;
+ if(P.text||P.busy){html+=`<div class="ai printable" style="margin-top:16px" dir="${P.lang==='ar'?'rtl':'ltr'}" lang="${P.lang}">${P.text?aiHtml(P.text):`<span class="thinking">${t('prep_working')}</span>`}${P.done?`<div class="disc">${t('prep_disc')}</div>`:''}</div>`;
+  if(P.done)html+=`<div class="noprint" style="display:flex;gap:10px;margin-top:12px"><button class="btn ghost" type="button" id="prepPrint">${t('print')}</button><button class="btn ghost" type="button" id="prepShare">${t('share')}</button></div>`;}
+ return html+'<div style="height:30px"></div>';
+}
+
+function render(){
+ document.documentElement.lang=state.lang;document.documentElement.dir=state.lang==='ar'?'rtl':'ltr';
+ $('#banner').textContent=state.mode==='user'?at('banner_user'):t('banner');
+ $('#tabs').style.display=state.tab==='auth'?'none':'';
+ document.querySelectorAll('#langbar button').forEach(b=>b.classList.toggle('on',b.dataset.lang===state.lang));
+ const labels={home:'tab_home',records:'tab_records',trends:'tab_trends',clinics:'tab_clinics',ai:'tab_ai'};
+ document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===state.tab);b.querySelector('.lbl').textContent=t(labels[b.dataset.tab]);});
+ $('#fabLbl').textContent=STR[state.lang].add_title||STR.en.add_title;
+ $('#q').placeholder=t('ask_ph');
+ const m=$('#main');
+ m.innerHTML=state.tab==='auth'?renderAuth():state.tab==='home'?renderHome():state.tab==='records'?renderRecords():state.tab==='trends'?renderTrends():state.tab==='prep'?renderPrep():state.tab==='clinics'?renderClinics():renderAI();
+ $('#fab').style.display=(state.tab==='records'||state.tab==='home')?'flex':'none';
+ if(state.tab==='auth')wireAuth();
+ $('#composer').style.display=state.tab==='ai'?'flex':'none';
+ const s=$('#search');if(s){s.oninput=e=>{state.search=e.target.value;const pos=e.target.selectionStart;render();const n=$('#search');n.focus();n.setSelectionRange(pos,pos);};}
+ const mt=$('#metric');if(mt)mt.onchange=e=>{state.metric=e.target.value;render();};
+ const po=$('#prepOther');if(po)po.oninput=e=>{state.prep.other=e.target.value;if(e.target.value)state.prep.reason=null;document.querySelectorAll('[data-reason]').forEach(b=>b.classList.remove('on'));};
+ wireCarousels();
+ const pg=$('#prepGo');if(pg)pg.onclick=prepare;
+ const pp=$('#prepPrint');if(pp)pp.onclick=()=>{try{window.print();}catch(e){}};
+ const ps=$('#prepShare');if(ps)ps.onclick=async()=>{const txt=state.prep.text.replace(/\*\*/g,'');try{if(navigator.share){await navigator.share({title:t('prep_title'),text:txt});return;}}catch(e){return;}try{await navigator.clipboard.writeText(txt);toast(t('shared'));}catch(e){}};
+ if(state.tab==='ai')window.scrollTo(0,document.body.scrollHeight);
+}
+
+document.addEventListener('click',e=>{
+ const tg=e.target.closest('[data-tab],[data-filter],[data-open],[data-ask],[data-close],[data-metric],[data-profile],[data-cat],[data-addfam],[data-lang],[data-emergency],[data-reason],[data-preplang],[data-add],[data-tr],[data-chk],[data-auth],[data-demo],[data-pick],[data-acct],[data-logout]');if(!tg)return;
+ const d=tg.dataset;
+ if(d.auth){state.auth={view:d.auth};render();return;}
+ if(tg.hasAttribute('data-demo')){enterDemo();return;}
+ if(d.pick){const a=accounts().find(x=>x.id===d.pick);state.auth={view:'login',pick:d.pick,pickName:a?a.name:''};render();return;}
+ if(tg.hasAttribute('data-acct')){openAccountMenu();return;}
+ if(tg.hasAttribute('data-logout')){logout();return;}
+ if(d.lang){state.lang=d.lang;state.prep.lang=d.lang;render();if($('#sheetBg').classList.contains('open'))closeSheet();return;}
+ if(d.profile){state.profile=d.profile;state.chat=[];state.filter='all';state.search='';state.prep={reason:null,other:'',lang:state.lang,text:'',busy:false,done:false};render();return;}
+ if(tg.hasAttribute('data-addfam')){if(state.mode==='user'){openFamilyForm();return;}openSheet(`<h2 style="margin-bottom:8px">${t('addfam_t')}</h2><p class="muted" style="margin:0 0 16px">${t('addfam_s')}</p><button class="btn ghost" type="button" data-close>${t('close')}</button>`);return;}
+ if(tg.hasAttribute('data-emergency')){openEmergency();return;}
+ if(d.reason!=null){state.prep.reason=+d.reason;state.prep.other='';render();return;}
+ if(d.preplang){state.prep.lang=d.preplang;render();return;}
+ if(d.add){addFlow(d.add);return;}
+ if(d.chk){const ck=state.checks[state.profile]=state.checks[state.profile]||{};if(d.chk==='toggle')ck.open=!ck.open;else if(d.chk==='reset'){ck.ai=null;ck.err='';}else if(d.chk==='ai'){personalizeChecks();return;}render();return;}
+ if(d.tr){translateRecord(d.tr.split(':')[0],d.tr.split(':')[1]);return;}
+ if(d.cat){state.filter=d.cat;state.tab='records';render();window.scrollTo(0,0);return;}
+ if(d.metric){state.metric=d.metric;state.tab='trends';render();window.scrollTo(0,0);}
+ else if(d.tab){state.tab=d.tab;closeSheet();render();window.scrollTo(0,0);}
+ else if(d.filter){state.filter=d.filter;render();}
+ else if(d.open)openRecord(d.open);
+ else if(d.ask){state.tab='ai';render();ask(d.ask);}
+ else if(d.close!=null)closeSheet();
+});
+
+function openSheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheetBg').classList.add('open');}
+function closeSheet(){$('#sheetBg').classList.remove('open');}
+$('#sheetBg').addEventListener('click',e=>{if(e.target.id==='sheetBg')closeSheet();});
+
+/* ---------- record detail + translation ---------- */
+function openRecord(id){
+ const r=records.find(x=>x.id===id);if(!r)return;
+ const vals=Object.entries(r.values||{});
+ const trBtns=Object.entries(LANGS).map(([k,v])=>`<button type="button" class="chip" data-tr="${r.id}:${k}">${v.name}</button>`).join('');
+ openSheet(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px"><div class="ic ${r.type}" aria-hidden="true">${ICONS[r.type]}</div><div><h2 dir="auto">${esc(r.title)}</h2><div class="muted small" dir="auto">${tl(r.type)} · ${fmtDate(r.date)} · ${esc(r.provider)}</div>${r.via?`<div style="margin-top:6px">${viaBadge(r)}</div>`:''}</div></div>
+ ${vals.length?`<div class="card">${vals.map(([k,v])=>{const g=RANGES[k]||{};const bad=(g.high&&v>g.high)||(g.low&&v<g.low);return`<div class="kv"><span>${esc(k)}</span><span style="font-weight:600" class="${bad?'up':''}">${v} <span class="muted small" style="font-weight:400">${g.unit||''}</span>${bad?' · '+t('out_of_range'):''}</span></div>`}).join('')}</div>`:''}
+ <div class="card"><div class="muted small" style="font-weight:600;margin-bottom:6px">${t('notes_doc')}</div><div style="font-size:15px;line-height:1.5" dir="auto">${esc(r.notes||'—')}</div>${r.file?`<div class="muted small" style="margin-top:8px">${t('attached')}${esc(r.file)}</div>`:''}</div>
+ ${r.hasFile?`<button class="btn ghost" type="button" id="openFile" style="margin-bottom:14px">${t('open_file')}</button>`:''}
+ <div class="muted small" style="font-weight:600;margin-bottom:6px">${t('translate_to')}</div><div class="chips" style="margin-bottom:8px">${trBtns}</div>
+ <div id="trOut"></div>
+ <div class="muted small" style="margin:8px 0 14px">${t('tags')}: ${r.tags.map(esc).join(', ')||'—'} · ID ${r.id}</div>
+ <button class="btn ghost" type="button" data-close>${t('close')}</button>`);
+ const of=$('#openFile');if(of)of.onclick=async()=>{const v=await fileDB.get(fileKey(r.id)).catch(()=>null);if(!v){toast(t('file_missing'));return;}
+  const url=URL.createObjectURL(v.blob);const a=document.createElement('a');a.href=url;a.download=v.name;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);};
+}
+
+async function translateRecord(id,lang){
+ const r=records.find(x=>x.id===id);const out=$('#trOut');if(!r||!out)return;
+ r.tr=r.tr||{};
+ const show=txt=>{out.innerHTML=`<div class="card" dir="${lang==='ar'?'rtl':'ltr'}" lang="${lang}"><div class="muted small" style="font-weight:600;margin-bottom:6px">${t('translation')} · ${LANGS[lang].name}</div><div style="font-size:15px;line-height:1.5;white-space:pre-line">${esc(txt)}</div></div>`;};
+ if(r.tr[lang]){show(r.tr[lang]);return;}
+ if(!sampleFn){out.innerHTML=`<div class="card muted small">${t('ai_unavail')}</div>`;return;}
+ out.innerHTML=`<div class="card thinking">${t('translating')}</div>`;
+ try{
+  const res=await sampleFn(`Translate this medical record into ${AI_LANG[lang]} for a patient. Keep numbers, units, dates, medicine and test names accurate. Return plain text only: the title on the first line, then the notes. No extra commentary.\n\nTitle: ${r.title}\nType: ${TYPE_L.en[r.type]}\nProvider: ${r.provider}\nNotes: ${r.notes}`,{modelTier:'quick',cache:true});
+  r.tr[lang]=res.text.trim();if($('#trOut'))show(r.tr[lang]);
+ }catch(err){if($('#trOut'))$('#trOut').innerHTML=`<div class="card muted small">${err&&err.code==='rate_limited'?t('ai_rate'):err&&err.code==='not_granted'?t('ai_denied'):t('ai_err')}</div>`;}
+}
+
+/* ---------- emergency card ---------- */
+function qrSvg(seed){
+ let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;
+ const n=25,cell=6;let rects='';
+ const rnd=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h/4294967296;};
+ const finder=(x,y)=>`<rect x="${x*cell}" y="${y*cell}" width="${7*cell}" height="${7*cell}" fill="#13201C"/><rect x="${(x+1)*cell}" y="${(y+1)*cell}" width="${5*cell}" height="${5*cell}" fill="#fff"/><rect x="${(x+2)*cell}" y="${(y+2)*cell}" width="${3*cell}" height="${3*cell}" fill="#13201C"/>`;
+ const inF=(x,y)=>(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){if(inF(x,y))continue;if(rnd()>.52)rects+=`<rect x="${x*cell}" y="${y*cell}" width="${cell}" height="${cell}" fill="#13201C"/>`;}
+ return `<svg viewBox="-6 -6 ${n*cell+12} ${n*cell+12}" width="150" height="150" aria-hidden="true"><rect x="-6" y="-6" width="${n*cell+12}" height="${n*cell+12}" fill="#fff"/>${rects}${finder(0,0)}${finder(n-7,0)}${finder(0,n-7)}</svg>`;
+}
+function openEmergency(){
+ const p=me();const meds=mine().filter(r=>r.type==='rx'&&r.active);
+ openSheet(`<div class="em">
+  <div class="emhead"><span aria-hidden="true">${ICON_X.sos}</span>${t('em_title')}</div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:14px 0 6px"><div><h2 style="font-size:24px">${esc(pname(p))}</h2><div class="muted">${t('age')} ${p.age}</div></div><div class="bloodtag" dir="ltr">${esc(p.blood)}</div></div>
+  <div class="emrow warnrow"><div class="muted small">${t('allergies')}</div><div class="emv">${esc(L(p.allergies))}</div></div>
+  <div class="emrow"><div class="muted small">${t('conditions')}</div><div class="emv">${esc(L(p.conditions))}</div></div>
+  <div class="emrow"><div class="muted small">${t('em_meds')}</div><div class="emv" dir="auto">${meds.length?meds.map(r=>esc(r.title)).join('<br>'):t('em_none')}</div></div>
+  <div class="emrow"><div class="muted small">${t('em_contact')}</div><div class="emv">${esc(L(p.contact))}</div></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:16px 0 6px">${qrSvg(state.profile+p.blood)}<div class="small" style="font-weight:600">${t('em_qr')}</div><div class="muted" style="font-size:11px">${t('em_proto')}</div></div>
+  <label class="toggle"><input type="checkbox" id="lockT" ${state.lock?'checked':''}><span>${t('em_lock')}</span></label>
+  <button class="btn ghost" type="button" data-close style="margin-top:12px">${t('close')}</button></div>`);
+ $('#lockT').onchange=e=>{state.lock=e.target.checked;};
+}
+
+/* ---------- add record: scan / upload / email / manual ---------- */
+$('#fab').onclick=()=>addMenu();
+function addMenu(){
+ const fopt=(id,acc,cap,ic,title,sub)=>`<label class="opt" for="${id}"><span class="ic blood" aria-hidden="true">${ic}</span><span style="flex:1"><span class="qt">${title}</span><span class="qs">${sub}</span></span><input type="file" id="${id}" accept="${acc}" ${cap} class="vh"></label>`;
+ const opt=(k,ic,title,sub)=>`<button type="button" class="opt" data-add="${k}"><span class="ic blood" aria-hidden="true">${ic}</span><span style="flex:1"><span class="qt">${title}</span><span class="qs">${sub}</span></span></button>`;
+ openSheet(`<h2 style="margin-bottom:2px">${t('add_title')}</h2><p class="muted small" style="margin:0 0 12px">${t('add_sub')}</p>
+ ${fopt('camIn','image/*','capture="environment"',ICON_X.cam,t('opt_scan'),t('opt_scan_s'))}${fopt('fileIn','image/*,application/pdf,.pdf','',ICON_X.up,t('opt_upload'),t('opt_upload_s'))}${opt('email',ICON_X.mail,t('opt_email'),t('opt_email_s'))}${opt('manual',ICON_X.pen,t('opt_manual'),t('opt_manual_s'))}
+ <button class="btn ghost" type="button" data-close style="margin-top:6px">${t('cancel')}</button>`);
+ $('#camIn').onchange=e=>handleFile(e.target.files[0]);
+ $('#fileIn').onchange=e=>handleFile(e.target.files[0]);
+}
+function addFlow(kind){
+ if(kind==='scan'){$('#camIn').click();return;}
+ if(kind==='upload'){$('#fileIn').click();return;}
+ if(kind==='manual'){formSheet({},'');return;}
+ if(kind==='sample'){formSheet({title:'Thyroid panel (TSH, Free T4)',date:'2026-11-15',type:'blood',provider:'Creek Medical Centre Lab, Deira',tags:['thyroid'],results:'TSH=2.1, Free T4=1.2',notes:'TSH and Free T4 within normal range. Routine check requested by the endocrinologist.',via:'scan'},t('sample_filled'));return;}
+ if(kind==='email'){
+  const addr=(EMAIL_ADDR[state.profile]||emailFor());
+  openSheet(`<h2 style="margin-bottom:6px">${t('email_title')}</h2><p class="muted" style="margin:0 0 14px;line-height:1.45">${t('email_body')}</p>
+  <div class="addr" dir="ltr"><span id="addr">${addr}</span><button type="button" class="chip" id="copyAddr">${t('copy')}</button></div>
+  <button class="btn" type="button" id="simMail" style="margin-top:14px">${t('email_try')}</button>
+  <button class="btn ghost" type="button" data-close style="margin-top:10px">${t('close')}</button>`);
+  $('#copyAddr').onclick=async()=>{try{await navigator.clipboard.writeText(addr);$('#copyAddr').textContent=t('copied');}catch(e){}};
+  $('#simMail').onclick=()=>{
+   const sample={ahmed:{title:'Vitamin B12 + Iron panel',values:{},notes:'Vitamin B12 and iron within normal range. Sent by email from the lab.'},layla:{title:'Complete blood count (CBC)',values:{},notes:'All values within normal range for age. Sent by email from the lab.'},omar:{title:'Complete blood count (CBC)',values:{},notes:'All values within normal range for age. Sent by email from the lab.'}}[state.profile]||{title:'Complete blood count (CBC)',values:{},notes:'All values within normal range. Sent by email from the lab.'};
+   records.push({profile:state.profile,id:'E'+(Date.now()%100000),date:TODAY,type:'blood',title:sample.title,provider:'Marina Diagnostic Lab, Dubai Marina',tags:['lab'],values:sample.values,notes:sample.notes,via:'email'});save();
+   closeSheet();state.tab='records';state.filter='all';render();window.scrollTo(0,0);toast(t('email_got'));};
+ }
+}
+async function handleFile(f){
+ if(!f)return;
+ const isImg=/^image\//.test(f.type);
+ const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+ const base={file:f.name,fileObj:f,via:'scan'};
+ if(f.size>15*1024*1024){toast(t('file_big'));return;}
+ if(!isImg&&!isPdf){formSheet(base,'');return;}
+ if(isPdf&&f.size>3*1024*1024){formSheet(base,t('pdf_big'));return;}
+ if(!sampleFn||!canImages){formSheet(base,t('ai_unavail'),true);return;}
+ openSheet(`<div style="padding:30px 0;text-align:center"><div class="spinner" aria-hidden="true"></div><p class="thinking" style="margin-top:14px">${t('ai_reading_doc')}</p></div>`);
+ try{
+  const res=await sampleFn(`You are reading a ${isPdf?'PDF':'photo'} of a medical document for a personal health records app. Extract the details and return ONLY a JSON object, no other text:
+{"title": short name of the test or document in its original language, "date": "YYYY-MM-DD" or "", "type": one of "blood","img","surg","rx","rep","vac", "provider": clinic/lab/doctor name or "", "results": object of numeric results (use these names when present: LDL, HDL, Total cholesterol, Triglycerides, HbA1c, Fasting glucose, Testosterone, Vitamin D; other tests by their usual short name), "tags": up to 3 lowercase keywords, "notes": plain-English summary of what the document says in at most 40 words}
+If it is not a medical document, return {"error":"not_medical"}.`,{images:isImg?[f]:undefined,pdfs:isPdf?[f]:undefined,modelTier:'default',cache:false});
+  const m=res.text.match(/\{[\s\S]*\}/);const j=m?JSON.parse(m[0]):null;
+  if(!j||j.error){formSheet(base,t('scan_fail'));return;}
+  formSheet({...base,title:j.title||'',date:/^\d{4}-\d{2}-\d{2}$/.test(j.date||'')?j.date:TODAY,type:TYPE_L.en[j.type]?j.type:'rep',provider:j.provider||'',tags:Array.isArray(j.tags)?j.tags:[],results:Object.entries(j.results||{}).filter(([k,v])=>!isNaN(+v)).map(([k,v])=>`${k}=${+v}`).join(', '),notes:j.notes||''},t('ai_filled'));
+ }catch(err){formSheet(base,err&&err.code==='rate_limited'?t('ai_rate'):t('scan_fail'));}
+}
+function formSheet(pre,note,offerSample){
+ const types=Object.keys(TYPE_L.en);
+ openSheet(`<h2 style="margin-bottom:4px">${t('add_title')}</h2>
+ ${note?`<div class="note">${esc(note)}</div>`:''}
+ ${offerSample?`<button type="button" class="btn ghost" data-add="sample" style="margin-bottom:6px">${t('sample_scan')}</button>`:''}
+ ${pre.file?`<div class="muted small" style="margin:6px 0">${t('attached')}${esc(pre.file)}</div>`:''}
+ <label class="f" for="nt">${t('f_title')}</label><input class="in" id="nt" value="${esc(pre.title||'')}" dir="auto">
+ <div class="row"><div><label class="f" for="nd">${t('f_date')}</label><input class="in" id="nd" type="date" value="${pre.date||TODAY}"></div><div><label class="f" for="ny">${t('f_type')}</label><select id="ny">${types.map(k=>`<option value="${k}" ${pre.type===k?'selected':''}>${tl(k)}</option>`).join('')}</select></div></div>
+ <label class="f" for="np">${t('f_provider')}</label><input class="in" id="np" value="${esc(pre.provider||'')}" dir="auto">
+ <label class="f" for="ng">${t('f_tags')}</label><input class="in" id="ng" value="${esc((pre.tags||[]).join(', '))}" dir="auto">
+ <label class="f" for="nv">${t('f_results')}</label><input class="in" id="nv" value="${esc(pre.results||'')}" dir="ltr">
+ <label class="f" for="nn">${t('f_notes')}</label><textarea class="in" id="nn" dir="auto">${esc(pre.notes||'')}</textarea>
+ <div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" type="button" data-close>${t('cancel')}</button><button class="btn" type="button" id="save">${t('save')}</button></div>`);
+ $('#save').onclick=()=>{
+  const title=$('#nt').value.trim();if(!title){$('#nt').focus();$('#nt').style.borderColor='#A4470F';return;}
+  const values={};$('#nv').value.split(',').forEach(p=>{const[k,v]=p.split('=').map(s=>s&&s.trim());if(k&&v&&!isNaN(+v)){const key=Object.keys(RANGES).find(x=>x.toLowerCase()===k.toLowerCase())||k;values[key]=+v;}});
+  const nid='N'+(Date.now()%100000);
+  if(pre.fileObj)fileDB.put(fileKey(nid),{name:pre.fileObj.name,type:pre.fileObj.type||'application/octet-stream',blob:pre.fileObj});
+  records.push({hasFile:!!pre.fileObj,profile:state.profile,id:nid,date:$('#nd').value||TODAY,type:$('#ny').value,title,provider:$('#np').value.trim()||'—',tags:$('#ng').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean),values,notes:$('#nn').value.trim(),file:pre.file||'',via:pre.via||''});save();
+  closeSheet();state.filter='all';state.tab='records';render();window.scrollTo(0,0);
+ };
+}
+
+/* ---------- suggested checks box ---------- */
+const ct=(k,v)=>{let s=CHK_STR[state.lang][k]||CHK_STR.en[k];if(v)for(const[a,b]of Object.entries(v))s=s.split('{'+a+'}').join(b);return s;};
+const addMonths=(d,n)=>{const x=new Date(d+'T00:00:00');x.setMonth(x.getMonth()+n);return x;};
+function lastMatch(c){
+ const m=c.match;if(!m)return null;
+ return sorted().find(r=>(m.value&&r.values&&r.values[m.value]!=null)||(m.tag&&r.tags.includes(m.tag))||(m.title&&m.title.test(r.title)))||null;
+}
+function checkStatus(c){
+ const today=new Date(TODAY+'T00:00:00');const last=lastMatch(c);
+ if(c.ask)return{k:'ask',last};
+ if(c.fixed){const d=new Date(c.fixed+'-01T00:00:00');return d<=today?{k:'due',last}:{k:'soon',d,last};}
+ if(c.once)return last?{k:'doneonce',last}:{k:'due',last};
+ if(c.atAge)return last?{k:'doneonce',last}:{k:'due',last};
+ if(!last)return{k:'due',last};
+ const next=addMonths(last.date,c.every);
+ if(next<today)return{k:'overdue',d:next,last};
+ const soon=addMonths(TODAY,2);
+ return next<=soon?{k:'soon',d:next,last}:{k:'done',d:next,last};
+}
+function statusBadge(s){
+ const map={due:['bad',ct('due')],overdue:['bad',ct('overdue')],soon:['warn',ct('soon',{m:s.d?fmtMonth(s.d):''})],done:['good',ct('done',{m:s.d?fmtMonth(s.d):''})],doneonce:['good',s.last?ct('last',{d:fmtDate(s.last.date)}):''],ask:['info',ct('ask')]};
+ const [cls,txt]=map[s.k]||map.ask;return`<span class="badge ${cls}">${esc(txt)}</span>`;
+}
+function renderChecks(){
+ const p=me();const ck=state.checks[state.profile]||{};
+ let items;
+ if(ck.ai&&ck.ai.length){const cls={overdue:'bad',due:'bad',soon:'warn',done:'good',ask:'info'};items=ck.ai.map(a=>({title:a.title||'',freq:a.frequency||'',why:a.why||'',src:a.source||'',badge:`<span class="badge ${cls[a.status]||'info'}">${esc(a.status_text||ct(cls[a.status]?(a.status==='done'?'ask':a.status):'ask'))}</span>`}));}
+ else{const order={overdue:0,due:1,soon:2,ask:3,done:4,doneonce:5};
+  items=((state.mode==='demo'&&CHECKS[state.profile])||genericChecks(me())).map(c=>({c,s:checkStatus(c)})).sort((a,b)=>order[a.s.k]-order[b.s.k]).map(({c,s})=>({title:L(c.t),freq:L(c.f),why:L(c.w),src:c.src,badge:statusBadge(s)}));}
+ return `<div class="checks">
+  <div class="chhead"><div><h2 style="font-size:18px">${ct('title')}</h2><div class="muted small">${esc(ct('sub',{n:pname(p),a:p.age}))}</div></div>${ck.ai?`<span class="badge info">${ct('ai_label')}</span>`:''}</div>
+  ${ck.busy?`<div class="thinking" style="padding:14px 0">${ct('ai_busy')}</div>`:`<div class="carousel" data-car="ck">${items.map(i=>`<div class="chk slide"><div class="chtop"><span class="cht" dir="auto">${esc(i.title)}</span></div>${i.badge}<div class="muted small" style="margin-top:8px" dir="auto">${esc(i.freq)}</div><div class="small" style="margin-top:4px" dir="auto">${esc(i.why)}</div>${i.src?`<div class="srcline">${ct('src')}: ${esc(i.src)}</div>`:''}</div>`).join('')}</div>${dots(items.length,'ck')}`}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${ck.ai?`<button type="button" class="chip" data-chk="reset">${ct('reset')}</button>`:`<button type="button" class="chip aichip" data-chk="ai" ${ck.busy?'disabled':''}>${ct('ai')}</button>`}</div>
+  ${ck.err?`<div class="muted small" style="margin-top:6px">${esc(ck.err)}</div>`:''}
+  <div class="disc" style="margin-top:10px">${ct('disc')}</div></div>`;
+}
+async function personalizeChecks(){
+ const p=me();const ck=state.checks[state.profile]=state.checks[state.profile]||{};
+ if(!sampleFn){ck.err=t('ai_unavail');render();return;}
+ ck.busy=true;ck.err='';render();
+ const sex=me().sex||SAMPLE_SEX[state.profile]||'unspecified';
+ const prompt=`You suggest preventive health checks for a personal health records app. Person: ${L(p.name)}, ${p.age} years old, ${sex}, living in the UAE. Conditions: ${EN(p.conditions)}. Allergies: ${EN(p.allergies)}.
+Follow mainstream published guidelines only (for example WHO, AAP Bright Futures, ADA Standards of Care, USPSTF, UAE Ministry of Health schedules). Do not suggest tests that guidelines do not recommend for this age and history, and avoid unnecessary radiation (for example, no routine X-rays for screening children). Use the records to decide what is already done, when it is next due, and what is missing. Do not diagnose or suggest medication changes.
+Today is ${TODAY}. Return ONLY a JSON array of 4 to 7 items, most urgent first, written in ${AI_LANG[state.lang]}:
+[{"title": short name, "frequency": how often or at what age, "why": one short sentence that mentions the person's own records when relevant, "status": one of "overdue","due","soon","done","ask", "status_text": 2-4 words describing the status (e.g. "Due now", "Next: Apr 2027"), "source": guideline body name}]
+
+RECORDS (JSON):
+${recordsJSON()}`;
+ try{const res=await sampleFn(prompt,{cache:false,modelTier:'default'});const m=res.text.match(/\[[\s\S]*\]/);const arr=m?JSON.parse(m[0]):null;
+  if(!Array.isArray(arr)||!arr.length)throw new Error('bad');ck.ai=arr.slice(0,7);ck.open=false;}
+ catch(err){ck.err=errMsg(err);}
+ ck.busy=false;render();
+}
+
+/* ---------- accounts (saved on this device) ---------- */
+const ACC_STR={
+en:{welcome_s:'All your family’s medical records in one place.',create:'Create account',login:'Log in',explore:'Explore the sample family',your_name:'Your name',pin:'4-digit PIN',next:'Next',create_t:'Create your account',create_s:'Your account is saved on this device. The PIN keeps it private from others using it.',login_t:'Log in',login_pick:'Choose your account',wrong_pin:'Wrong PIN. Try again.',need_name:'Please enter a name.',need_pin:'Please enter a 4-digit PIN.',setup_t:'Your health card',setup_s:'You can change this later.',f_age:'Age',f_sex:'Sex',male:'Male',female:'Female',f_blood:'Blood type',unknown:'Don’t know',f_allergies:'Allergies',f_conditions:'Conditions',f_contact:'Emergency contact',none_ph:'e.g. None',start:'Start',fam_t:'Add a family member',fam_name:'Name',f_rel:'Relation',add_btn:'Add',acct_t:'Account',logout:'Log out',exit_demo:'Exit sample family',delete_acct:'Delete my account and data',delete_confirm:'Tap again to confirm. This can’t be undone.',banner_user:'Test version: your data is saved only on this device. Please don’t use real medical documents.',empty_home:'Your passport is empty. Tap “Add a record” to add your first test or report.',no_accounts:'No accounts on this device yet.',back:'Back',storage_off:'This browser can’t save data, so your account will be lost when you close the page.',or:'or'},
+fr:{welcome_s:'Tous les dossiers médicaux de votre famille au même endroit.',create:'Créer un compte',login:'Se connecter',explore:'Découvrir la famille d’exemple',your_name:'Votre nom',pin:'Code PIN à 4 chiffres',next:'Suivant',create_t:'Créer votre compte',create_s:'Votre compte est enregistré sur cet appareil. Le PIN le protège des autres utilisateurs.',login_t:'Se connecter',login_pick:'Choisissez votre compte',wrong_pin:'PIN incorrect. Réessayez.',need_name:'Veuillez saisir un nom.',need_pin:'Veuillez saisir un PIN à 4 chiffres.',setup_t:'Votre carte santé',setup_s:'Vous pourrez la modifier plus tard.',f_age:'Âge',f_sex:'Sexe',male:'Homme',female:'Femme',f_blood:'Groupe sanguin',unknown:'Je ne sais pas',f_allergies:'Allergies',f_conditions:'Pathologies',f_contact:'Contact d’urgence',none_ph:'ex. Aucune',start:'Commencer',fam_t:'Ajouter un membre de la famille',fam_name:'Nom',f_rel:'Lien',add_btn:'Ajouter',acct_t:'Compte',logout:'Se déconnecter',exit_demo:'Quitter la famille d’exemple',delete_acct:'Supprimer mon compte et mes données',delete_confirm:'Appuyez encore pour confirmer. Action irréversible.',banner_user:'Version test : vos données sont enregistrées uniquement sur cet appareil. N’utilisez pas de vrais documents médicaux.',empty_home:'Votre passeport est vide. Touchez « Ajouter un document » pour ajouter votre premier examen.',no_accounts:'Aucun compte sur cet appareil.',back:'Retour',storage_off:'Ce navigateur ne peut pas enregistrer de données : votre compte sera perdu à la fermeture de la page.',or:'ou'},
+ar:{welcome_s:'كل السجلات الطبية لعائلتك في مكان واحد.',create:'إنشاء حساب',login:'تسجيل الدخول',explore:'استكشف العائلة التجريبية',your_name:'اسمك',pin:'رمز PIN من 4 أرقام',next:'التالي',create_t:'أنشئ حسابك',create_s:'يُحفظ حسابك على هذا الجهاز، ويحميه رمز PIN من الآخرين الذين يستخدمونه.',login_t:'تسجيل الدخول',login_pick:'اختر حسابك',wrong_pin:'رمز PIN غير صحيح. حاول مجدداً.',need_name:'يُرجى إدخال اسم.',need_pin:'يُرجى إدخال رمز PIN من 4 أرقام.',setup_t:'بطاقتك الصحية',setup_s:'يمكنك تعديلها لاحقاً.',f_age:'العمر',f_sex:'الجنس',male:'ذكر',female:'أنثى',f_blood:'فصيلة الدم',unknown:'لا أعرف',f_allergies:'الحساسية',f_conditions:'الحالات الصحية',f_contact:'جهة الاتصال للطوارئ',none_ph:'مثلاً: لا يوجد',start:'ابدأ',fam_t:'إضافة فرد من العائلة',fam_name:'الاسم',f_rel:'صلة القرابة',add_btn:'إضافة',acct_t:'الحساب',logout:'تسجيل الخروج',exit_demo:'الخروج من العائلة التجريبية',delete_acct:'حذف حسابي وبياناتي',delete_confirm:'اضغط مرة أخرى للتأكيد. لا يمكن التراجع.',banner_user:'نسخة تجريبية: تُحفظ بياناتك على هذا الجهاز فقط. يُرجى عدم استخدام مستندات طبية حقيقية.',empty_home:'جوازك فارغ. اضغط «إضافة سجل» لإضافة أول تحليل أو تقرير.',no_accounts:'لا توجد حسابات على هذا الجهاز بعد.',back:'رجوع',storage_off:'هذا المتصفح لا يحفظ البيانات، لذلك سيُفقد حسابك عند إغلاق الصفحة.',or:'أو'}
+};
+const at=k=>(ACC_STR[state.lang]&&ACC_STR[state.lang][k])||ACC_STR.en[k]||k;
+REL.Child={en:'Child',fr:'Enfant',ar:'طفل'};REL.Parent={en:'Parent',fr:'Parent',ar:'أحد الوالدين'};REL.Partner={en:'Partner',fr:'Conjoint(e)',ar:'الزوج/الزوجة'};REL.Other={en:'Other',fr:'Autre',ar:'آخر'};
+const GENERIC_SUGGEST={en:['Summarize my health history','What medicines am I taking?','Which tests are due soon?','Prepare a summary for a new doctor'],fr:['Résume mon historique de santé','Quels médicaments est-ce que je prends ?','Quels examens sont bientôt à faire ?','Prépare un résumé pour un nouveau médecin'],ar:['لخّص تاريخي الصحي','ما الأدوية التي أتناولها؟','ما الفحوصات المستحقة قريباً؟','جهّز ملخصاً لطبيب جديد']};
+const GENERIC_REASONS=[{en:'General check-up',fr:'Bilan général',ar:'فحص عام'},{en:'Follow-up visit',fr:'Consultation de suivi',ar:'زيارة متابعة'},{en:'New symptom or pain',fr:'Nouveau symptôme ou douleur',ar:'عَرَض جديد أو ألم'}];
+const EN=o=>o==null?'':typeof o==='string'?o:(o.en||'');
+const SAMPLE_SEX={ahmed:'male',layla:'female',omar:'male'};
+
+function genericChecks(p){
+ const a=+p.age||0,out=[];
+ out.push({match:{title:/check-?up|physical|well/i},every:12,src:'WHO/AAP',t:{en:'Yearly check-up',fr:'Bilan de santé annuel',ar:'الفحص السنوي'},f:{en:'Every year',fr:'Chaque année',ar:'كل عام'},w:{en:'A general check of weight, blood pressure and overall health.',fr:'Un contrôle général du poids, de la tension et de la santé.',ar:'فحص عام للوزن وضغط الدم والصحة العامة.'}});
+ if(a>=18)out.push({match:{title:/blood pressure|\bBP\b/i},every:12,src:'USPSTF',t:{en:'Blood pressure check',fr:'Contrôle de la tension',ar:'قياس ضغط الدم'},f:{en:'At least every year',fr:'Au moins chaque année',ar:'مرة في السنة على الأقل'},w:{en:'High blood pressure often has no symptoms.',fr:'L’hypertension ne donne souvent aucun symptôme.',ar:'ارتفاع الضغط غالباً لا تظهر له أعراض.'}});
+ if(a>=40)out.push({match:{value:'LDL'},every:60,src:'USPSTF',t:{en:'Cholesterol test',fr:'Bilan de cholestérol',ar:'تحليل الكوليسترول'},f:{en:'Every few years from 40, or as your doctor advises',fr:'Tous les quelques ans dès 40 ans, ou selon votre médecin',ar:'كل بضع سنوات من عمر 40، أو حسب توصية الطبيب'},w:{en:'Helps judge heart and stroke risk.',fr:'Aide à évaluer le risque cardiaque.',ar:'يساعد في تقييم خطر أمراض القلب.'}});
+ if(a>=9&&a<=11)out.push({match:{value:'LDL'},once:true,src:'AAP',t:{en:'Cholesterol blood test',fr:'Prise de sang : cholestérol',ar:'تحليل دم للكوليسترول'},f:{en:'Once between ages 9 and 11',fr:'Une fois entre 9 et 11 ans',ar:'مرة واحدة بين عمر 9 و11'},w:{en:'A one-time check recommended for all children.',fr:'Un contrôle unique recommandé pour tous les enfants.',ar:'فحص لمرة واحدة يُوصى به لجميع الأطفال.'}});
+ if(a>=3&&a<=5)out.push({match:{title:/vision|eye/i},once:true,src:'AAP',t:{en:'Eye check',fr:'Contrôle de la vue',ar:'فحص النظر'},f:{en:'Between ages 3 and 5',fr:'Entre 3 et 5 ans',ar:'بين عمر 3 و5 سنوات'},w:{en:'Catches lazy eye early.',fr:'Repère tôt un œil paresseux.',ar:'يكشف كسل العين مبكراً.'}});
+ out.push({match:{title:/dent/i},every:6,src:'ADA/AAPD',t:{en:'Dental check',fr:'Contrôle dentaire',ar:'فحص الأسنان'},f:{en:'Every 6 months',fr:'Tous les 6 mois',ar:'كل 6 أشهر'},w:{en:'Cleaning and early cavity checks.',fr:'Nettoyage et dépistage des caries.',ar:'تنظيف وكشف مبكر عن التسوس.'}});
+ out.push({match:{title:/flu|influenza/i},every:12,src:'WHO',t:{en:'Flu vaccine',fr:'Vaccin contre la grippe',ar:'لقاح الإنفلونزا'},f:{en:'Every year',fr:'Chaque année',ar:'كل عام'},w:{en:'Recommended yearly for most people.',fr:'Recommandé chaque année pour la plupart des gens.',ar:'يُنصح به سنوياً لمعظم الناس.'}});
+ return out;
+}
+
+const store={ok:(()=>{try{localStorage.setItem('hp_t','1');localStorage.removeItem('hp_t');return true;}catch(e){return false;}})(),
+ get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}},
+ del(k){try{localStorage.removeItem(k);}catch(e){}}};
+const memAccounts={};
+const hashPin=(id,pin)=>{let h=5381;for(const c of id+':'+pin)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36);};
+const accounts=()=>store.get('hp_accounts')||[];
+const initials=n=>String(n).trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?';
+function save(){if(state.mode!=='user')return;const d={profiles:PROFILES,records:records.map(r=>{const{tr,...rest}=r;return rest;})};if(!store.set('hp_data_'+state.account,d))memAccounts[state.account]=d;}
+function enterDemo(){PROFILES=SAMPLE_PROFILES;records=SAMPLE_RECORDS;state.mode='demo';state.owner='ahmed';state.profile='ahmed';resetView();}
+function enterUser(id){const d=store.get('hp_data_'+id)||memAccounts[id]||{profiles:{},records:[]};PROFILES=d.profiles;records=d.records||[];state.mode='user';state.account=id;state.owner='me';state.profile='me';resetView();}
+function resetView(){state.tab='home';state.chat=[];state.filter='all';state.search='';state.checks={};state.prep={reason:null,other:'',lang:state.lang,text:'',busy:false,done:false};state.auth={view:'welcome'};closeSheet();render();window.scrollTo(0,0);}
+function logout(){state.mode='auth';state.tab='auth';state.auth={view:'choose'};state.account=null;closeSheet();render();window.scrollTo(0,0);}
+
+function profileFields(pre,family){
+ const bloods=['A+','A−','B+','B−','AB+','AB−','O+','O−'];
+ return `${family?`<label class="f" for="pfName">${at('fam_name')}</label><input class="in" id="pfName" value="${esc(pre.name||'')}" dir="auto" autocomplete="off">
+ <label class="f" for="pfRel">${at('f_rel')}</label><select id="pfRel">${['Child','Parent','Partner','Other'].map(k=>`<option value="${k}">${L(REL[k])}</option>`).join('')}</select>`:''}
+ <div class="row"><div><label class="f" for="pfAge">${at('f_age')}</label><input class="in" id="pfAge" type="number" inputmode="numeric" min="0" max="120" value="${esc(pre.age??'')}"></div>
+ <div><label class="f" for="pfSex">${at('f_sex')}</label><select id="pfSex"><option value="male">${at('male')}</option><option value="female">${at('female')}</option></select></div></div>
+ <label class="f" for="pfBlood">${at('f_blood')}</label><select id="pfBlood"><option value="—">${at('unknown')}</option>${bloods.map(b=>`<option>${b}</option>`).join('')}</select>
+ <label class="f" for="pfAll">${at('f_allergies')}</label><input class="in" id="pfAll" placeholder="${esc(at('none_ph'))}" dir="auto">
+ <label class="f" for="pfCond">${at('f_conditions')}</label><input class="in" id="pfCond" placeholder="${esc(at('none_ph'))}" dir="auto">
+ <label class="f" for="pfCon">${at('f_contact')}</label><input class="in" id="pfCon" dir="auto">`;
+}
+function readProfile(name,rel){
+ const v=id=>($('#'+id)?$('#'+id).value.trim():'');
+ return{name,rel,ini:initials(name),blood:v('pfBlood')||'—',age:v('pfAge')?+v('pfAge'):'',sex:v('pfSex')||'male',allergies:v('pfAll')||'—',conditions:v('pfCond')||'—',contact:v('pfCon')||'—',extra:[]};
+}
+
+function renderAuth(){
+ const A=state.auth||{view:'choose'};const accs=accounts();
+ const logo=`<div class="logo" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M9 12h2l1-2 1.5 4 1-2H17"/></svg></div>`;
+ const err=A.err?`<div class="note bad">${esc(A.err)}</div>`:'';
+ const warn=store.ok?'':`<div class="note">${at('storage_off')}</div>`;
+ if(A.view==='create')return`<div class="auth"><button type="button" class="iconbtn" data-auth="welcome" aria-label="${at('back')}">${ICON_X.back}</button><h1>${at('create_t')}</h1><p class="muted">${at('create_s')}</p>${warn}${err}
+  <label class="f" for="aName">${at('your_name')}</label><input class="in" id="aName" autocomplete="off" dir="auto" value="${esc(A.name||'')}">
+  <label class="f" for="aPin">${at('pin')}</label><input class="in" id="aPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+  <button class="btn" type="button" id="aCreate" style="margin-top:18px">${at('next')}</button></div>`;
+ if(A.view==='setup')return`<div class="auth"><h1>${at('setup_t')}</h1><p class="muted">${at('setup_s')}</p>${profileFields({},false)}<button class="btn" type="button" id="aSetup" style="margin-top:18px">${at('start')}</button></div>`;
+ if(A.view==='login')return`<div class="auth"><button type="button" class="iconbtn" data-auth="welcome" aria-label="${at('back')}">${ICON_X.back}</button><h1>${at('login_t')}</h1>${err}
+  ${A.pick?`<div class="acc on"><span class="av">${esc(initials(A.pickName))}</span><span>${esc(A.pickName)}</span></div><label class="f" for="lPin">${at('pin')}</label><input class="in" id="lPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button class="btn" type="button" id="aLogin" style="margin-top:18px">${at('login')}</button>`
+  :`<p class="muted">${at('login_pick')}</p>${accs.length?accs.map(a=>`<button type="button" class="acc" data-pick="${a.id}"><span class="av">${esc(initials(a.name))}</span><span>${esc(a.name)}</span></button>`).join(''):`<div class="card muted small">${at('no_accounts')}</div>`}`}</div>`;
+ if(A.view==='choose')return`<div class="auth welcome">${logo}<h1 style="font-size:32px">Health Passport</h1><p class="muted" style="font-size:16px;margin:6px 0 28px">${t('ch_q')}</p>
+  <button type="button" class="card" data-demo style="width:100%;text-align:start;cursor:pointer;padding:20px;margin-bottom:12px"><div style="font-weight:700;font-size:19px">${t('ch_ind')}</div><div class="muted small" style="margin-top:4px">${t('ch_ind_s')}</div></button>
+  <a class="card" href="clinic.html" style="display:block;text-align:start;text-decoration:none;color:inherit;padding:20px"><div style="font-weight:700;font-size:19px">${t('ch_cl')}</div><div class="muted small" style="margin-top:4px">${t('ch_cl_s')}</div></a></div>`;
+ return`<div class="auth welcome"><button type="button" class="iconbtn" data-auth="choose" aria-label="${at('back')}" style="align-self:flex-start">${ICON_X.back}</button>${logo}<h1 style="font-size:32px">Health Passport</h1><p class="muted" style="font-size:16px;margin:6px 0 28px">${at('welcome_s')}</p>
+  <button class="btn" type="button" data-auth="create">${at('create')}</button>
+  <button class="btn ghost" type="button" data-auth="login" style="margin-top:10px">${at('login')}</button>
+  <div class="or"><span>${at('or')}</span></div>
+  <button class="btn ghost" type="button" data-demo style="border-style:dashed">${at('explore')}</button></div>`;
+}
+function wireAuth(){
+ const A=state.auth;
+ const c=$('#aCreate');if(c)c.onclick=()=>{const name=$('#aName').value.trim(),pin=$('#aPin').value.trim();
+  if(!name){A.err=at('need_name');A.name='';render();return;}
+  if(!/^\d{4}$/.test(pin)){A.err=at('need_pin');A.name=name;render();return;}
+  const id='u'+Date.now().toString(36);const list=accounts();list.push({id,name,pin:hashPin(id,pin)});store.set('hp_accounts',list);
+  A.pending={id,name};A.err='';A.view='setup';render();};
+ const s=$('#aSetup');if(s)s.onclick=()=>{const {id,name}=A.pending;PROFILES={me:readProfile(name,'Me')};records=[];state.mode='user';state.account=id;save();enterUser(id);};
+ const l=$('#aLogin');if(l){const go=()=>{const pin=$('#lPin').value.trim();const acc=accounts().find(a=>a.id===A.pick);
+  if(acc&&acc.pin===hashPin(acc.id,pin)){enterUser(acc.id);}else{A.err=at('wrong_pin');render();setTimeout(()=>$('#lPin')&&$('#lPin').focus(),0);}};
+  l.onclick=go;$('#lPin').addEventListener('keydown',e=>{if(e.key==='Enter')go();});setTimeout(()=>$('#lPin').focus(),0);}
+}
+function openAccountMenu(){
+ const isDemo=state.mode==='demo';
+ openSheet(`<h2 style="margin-bottom:12px">${at('acct_t')}</h2>
+ <div class="acc on" style="margin-bottom:14px"><span class="av">${esc(PROFILES[state.owner].ini)}</span><span>${esc(pname(PROFILES[state.owner]))}</span></div>
+ <button class="btn" type="button" data-logout>${isDemo?at('exit_demo'):at('logout')}</button>
+ ${isDemo?'':`<button class="btn ghost" type="button" id="delAcct" style="margin-top:10px;color:#A4470F">${at('delete_acct')}</button>`}
+ <button class="btn ghost" type="button" data-close style="margin-top:10px">${t('close')}</button>`);
+ const d=$('#delAcct');if(d){let armed=false;d.onclick=()=>{if(!armed){armed=true;d.textContent=at('delete_confirm');return;}
+  store.set('hp_accounts',accounts().filter(a=>a.id!==state.account));store.del('hp_data_'+state.account);delete memAccounts[state.account];logout();};}
+}
+function openFamilyForm(){
+ openSheet(`<h2 style="margin-bottom:4px">${at('fam_t')}</h2>${profileFields({},true)}
+ <div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" type="button" data-close>${t('cancel')}</button><button class="btn" type="button" id="famAdd">${at('add_btn')}</button></div>`);
+ $('#famAdd').onclick=()=>{const name=$('#pfName').value.trim();if(!name){$('#pfName').focus();$('#pfName').style.borderColor='#A4470F';return;}
+  const id='p'+Date.now().toString(36);PROFILES[id]=readProfile(name,$('#pfRel').value);save();closeSheet();state.profile=id;state.chat=[];state.checks={};render();};
+}
+
+const emailFor=()=>{const n=(pname(me())||'me').toLowerCase().replace(/[^a-z0-9]+/g,'')||'me';return n+'.'+String(state.account||'demo').slice(-4)+'@inbox.healthpassport.app';};
+/* ---------- AI: ask + visit prep ---------- */
+function recordsJSON(){const who=me();return `These are the records of ${L(who.name)} (${who.rel==='Me'?'the app user':'the user\'s '+who.rel.toLowerCase()}, age ${who.age}). Blood type ${who.blood}, allergies: ${EN(who.allergies)}. Conditions: ${EN(who.conditions)}.\n`+JSON.stringify(sorted().map(r=>({id:r.id,date:r.date,type:TYPE_L.en[r.type],title:r.title,provider:r.provider,tags:r.tags,results:r.values,notes:r.notes,active:!!r.active})));}
+const instr=()=>`You are the assistant inside "Health Passport", an app where a person keeps their own medical records.
+Rules:
+- Use ONLY the records below. If they don't cover the question, say so plainly.
+- After every fact, cite its record id in square brackets, e.g. [B4]. Keep ids exactly as written.
+- Summarize and explain in simple, friendly language. Do not diagnose, do not recommend treatments or dose changes. You may suggest questions to ask their doctor.
+- Format (plain text, no tables, no # headings): one short overview sentence; then a bold line "**Timeline**" followed by "- " bullets in date order; then "**Current status**" with 1-3 bullets; then "**Questions for your doctor**" with 2-3 bullets. For simple questions, answer briefly instead.
+- Write the whole answer in ${AI_LANG[state.lang]}.
+- Keep it under 220 words.
+Today's date: ${TODAY}.`;
+const errMsg=err=>err&&err.code==='rate_limited'?t('ai_rate'):err&&err.code==='not_granted'?t('ai_denied'):t('ai_err');
+
+async function ask(q){
+ q=(q||'').trim();if(!q||state.busy)return;
+ state.chat.push({role:'user',content:q});
+ if(!sampleFn){state.chat.push({role:'assistant',content:t('ai_unavail'),done:false});render();return;}
+ const msg={role:'assistant',content:'',done:false};state.chat.push(msg);state.busy=true;render();
+ const hist=state.chat.slice(0,-2).filter(m=>m.content).slice(-4).map(m=>({role:m.role,content:m.content}));
+ const input=[{role:'user',content:instr()+'\n\nRECORDS (JSON):\n'+recordsJSON()+'\n\nReply "OK" to confirm.'},{role:'assistant',content:'OK'},...hist,{role:'user',content:q}];
+ try{const res=await sampleFn(input,{cache:false,modelTier:'default',onText:({text})=>{msg.content=text;render();}});msg.content=res.text||msg.content;msg.done=true;}
+ catch(err){msg.content=errMsg(err);}
+ state.busy=false;render();
+}
+
+async function prepare(){
+ const P=state.prep;const p=me();
+ const reason=(P.other||'').trim()||(P.reason!=null?(p.reasons||GENERIC_REASONS)[P.reason].en:'');
+ if(!reason){toast(t('prep_pick'));return;}
+ if(!sampleFn){P.text=t('ai_unavail');P.done=false;render();return;}
+ P.busy=true;P.text='';P.done=false;render();
+ const prompt=`You are preparing a one-page summary that a patient will show their doctor at an appointment. Use ONLY the records below.
+Reason for the visit: ${reason}
+Write it in ${AI_LANG[P.lang]}, in clear, professional language a doctor can scan in one minute. Plain text, no tables, no # headings. Use exactly these bold section lines, translated into ${AI_LANG[P.lang]}, each followed by "- " bullets:
+**Patient** (name, age, blood type)
+**Reason for visit**
+**Relevant history** (only items related to the reason, with dates, cite record ids like [K4])
+**Current medicines**
+**Allergies**
+**Most recent relevant results** (with values, units and dates)
+**Questions to ask the doctor** (3 to 5, based on the records)
+Do not diagnose or recommend treatment. Under 280 words. Today's date: ${TODAY}.
+
+RECORDS (JSON):
+${recordsJSON()}`;
+ try{const res=await sampleFn(prompt,{cache:false,modelTier:'default',onText:({text})=>{P.text=text;render();}});P.text=res.text||P.text;P.done=true;}
+ catch(err){P.text=errMsg(err);}
+ P.busy=false;render();
+}
+
+$('#send').onclick=()=>{const v=$('#q').value;$('#q').value='';ask(v);};
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#send').click();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
+render();
+/* ---------- saved files (kept on this device) ---------- */
+const memFiles={};
+const fileKey=id=>(state.account||'demo')+':'+id;
+const fileDB={db:null,
+ open(){if(!this.db)this.db=new Promise((ok,no)=>{try{const q=indexedDB.open('hp_files',1);q.onupgradeneeded=()=>q.result.createObjectStore('files');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);}catch(e){no(e);}});return this.db;},
+ async put(k,v){memFiles[k]=v;try{const db=await this.open();await new Promise((ok,no)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put(v,k);tx.oncomplete=ok;tx.onerror=()=>no(tx.error);});}catch(e){}},
+ async get(k){try{const db=await this.open();const v=await new Promise((ok,no)=>{const q=db.transaction('files').objectStore('files').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});return v||memFiles[k]||null;}catch(e){return memFiles[k]||null;}}};
+Object.assign(STR.en,{open_file:'Open file',file_missing:'The file isn’t saved on this device.',file_big:'This file is too large (max 15 MB).',pdf_big:'This PDF is too large for the AI to read (max 3 MB). Fill in the details below; the file will still be saved.'});
+Object.assign(STR.fr,{open_file:'Ouvrir le fichier',file_missing:'Le fichier n’est pas enregistré sur cet appareil.',file_big:'Ce fichier est trop volumineux (15 Mo max).',pdf_big:'Ce PDF est trop volumineux pour l’IA (3 Mo max). Remplissez les champs ci-dessous ; le fichier sera tout de même enregistré.'});
+Object.assign(STR.ar,{open_file:'فتح الملف',file_missing:'الملف غير محفوظ على هذا الجهاز.',file_big:'الملف كبير جداً (الحد الأقصى 15 ميغابايت).',pdf_big:'ملف PDF كبير جداً ليقرأه الذكاء الاصطناعي (الحد الأقصى 3 ميغابايت). املأ التفاصيل أدناه، وسيُحفظ الملف مع ذلك.'});
+const fileToB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f);});
+/* ---------- AI connection (calls this website's /api/ai) ---------- */
+async function fileToJpeg(f){const url=URL.createObjectURL(f);const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',0.85).split(',')[1];}
+function getCode(){try{return localStorage.getItem('hp_code')||'';}catch(e){return '';}}
+function setCode(v){try{localStorage.setItem('hp_code',v);}catch(e){}}
+async function callAI(input,opts={}){
+ const messages=typeof input==='string'?[{role:'user',content:input}]:input;
+ const images=opts.images?await Promise.all(opts.images.map(async f=>({type:'image/jpeg',data:await fileToJpeg(f)}))):undefined;
+ const docs=opts.pdfs?await Promise.all(opts.pdfs.map(async f=>({type:'application/pdf',data:await fileToB64(f)}))):undefined;
+ const send=()=>fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json','x-demo-code':getCode()},body:JSON.stringify({messages,images,docs,tier:opts.modelTier||'default'})});
+ let r;try{r=await send();}catch(e){r=null;}
+ if(!r||r.status===404||r.status===405){ /* no website server (e.g. Claude preview): use Claude directly */
+  const sm=window.claude&&window.claude.use?await window.claude.use('sample'):null;if(!sm)throw{code:'error'};
+  const ims=opts.images?await Promise.all(opts.images.map(async f=>{const b=await (await fetch('data:image/jpeg;base64,'+await fileToJpeg(f))).blob();return b;})):undefined;
+  try{const o={modelTier:opts.modelTier||'default',cache:false};if(ims&&ims.length)o.images=ims;if(opts.onText)o.onText=opts.onText;const res=await sm(messages,o);return{text:res.text};}
+  catch(e){throw{code:e&&e.code==='rate_limited'?'rate_limited':e&&e.code==='not_granted'?'not_granted':'error'};}}
+  if(r.status===401){setCode('');throw{code:'not_granted'};}
+ if(r.status===429)throw{code:'rate_limited'};
+ if(!r.ok)throw{code:'error'};
+ const j=await r.json();
+ if(opts.onText)opts.onText({text:j.text,delta:j.text});
+ return{text:j.text};
+}
+sampleFn=callAI;canImages=true;render();
+
+
+
+/* ================= My clinics (add-on: links the Passport to the clinic dashboard) ================= */
+const CL={
+en:{tab_clinics:'Clinics',cl_title:'My clinics',cl_sub:'Share your Passport with a clinic, and get their reports and reminders here.',cl_share:'Share with a clinic',cl_empty:'You are not sharing with any clinic yet. When you visit a clinic, tap “Share with a clinic” and show them the code.',
+ cl_reminder:'Reminder',cl_due:'Time to book your next visit: {w}.',cl_call:'Call clinic',cl_request:'Request from your clinic',cl_asked:'{who} asked for: {what}',cl_shareit:'Share it',cl_notnow:'Not now',
+ cl_new:'New from clinic',cl_addrec:'Add to my records',cl_added:'In your records',cl_sharing:'Sharing',cl_notsharing:'Not sharing',cl_until:'Access until {d}',cl_untilstop:'Access until you stop it',cl_since:'shared {d}',cl_cansee:'They can see',cl_hidden:'Hidden',cl_change:'Change',cl_stop:'Stop sharing',cl_stopped:'Sharing stopped. The clinic can no longer see your Passport.',
+ cl_what:'1. What to share',cl_always:'Allergies, medicines and conditions are always shared, for your safety.',cl_long:'2. For how long',cl_visit:'This visit',cl_3m:'3 months',cl_open:'Until I stop',cl_phone:'Your mobile (so the clinic can remind you)',cl_make:'Create my share code',
+ cl_show:'Show this to reception, or let them scan it',cl_expires:'Code expires at {t}',cl_pending:'Code {c} is waiting for the clinic · expires {t}',cl_demo:'Demo: open the clinic side, log in as a clinician and tap “Add patient”, then type this code.',cl_open_clinic:'Open the clinic side (demo)',
+ cl_pick:'Choose the document to share',cl_shared:'Shared with your clinic',cl_declined:'OK. The clinic will see you said not now.',cl_none_docs:'No documents for this person yet.',cl_pick_one:'Pick at least one topic',cl_everything:'Everything',cl_demo2:'Demo: open the clinic side and log in as Rania (physiotherapist) to see Ahmed from the clinic’s view.',
+ ch_q:'Who are you?',ch_ind:'Individual',ch_ind_s:'Your and your family’s medical records in one place.',ch_cl:'Clinic',ch_cl_s:'For owners, clinicians and reception.',cl_clinic_q:'Are you a clinic?',cl_clinic_login:'Clinic login (owner, clinicians, reception)',cl_report:'Visit report',cl_instr:'Instructions after your visit'},
+fr:{tab_clinics:'Cliniques',cl_title:'Mes cliniques',cl_sub:'Partagez votre Passeport avec une clinique et recevez ici leurs comptes rendus et rappels.',cl_share:'Partager avec une clinique',cl_empty:'Vous ne partagez encore avec aucune clinique. Lors d’une visite, touchez « Partager avec une clinique » et montrez le code.',
+ cl_reminder:'Rappel',cl_due:'Il est temps de reprendre rendez-vous : {w}.',cl_call:'Appeler la clinique',cl_request:'Demande de votre clinique',cl_asked:'{who} demande : {what}',cl_shareit:'Partager',cl_notnow:'Pas maintenant',
+ cl_new:'Nouveau de la clinique',cl_addrec:'Ajouter à mes documents',cl_added:'Dans vos documents',cl_sharing:'Partagé',cl_notsharing:'Non partagé',cl_until:'Accès jusqu’au {d}',cl_untilstop:'Accès jusqu’à ce que vous l’arrêtiez',cl_since:'partagé le {d}',cl_cansee:'Ils voient',cl_hidden:'Masqué',cl_change:'Modifier',cl_stop:'Arrêter le partage',cl_stopped:'Partage arrêté. La clinique ne voit plus votre Passeport.',
+ cl_what:'1. Que partager',cl_always:'Allergies, médicaments et pathologies sont toujours partagés, pour votre sécurité.',cl_long:'2. Pour combien de temps',cl_visit:'Cette visite',cl_3m:'3 mois',cl_open:'Jusqu’à ce que j’arrête',cl_phone:'Votre mobile (pour les rappels de la clinique)',cl_make:'Créer mon code de partage',
+ cl_show:'Montrez ceci à l’accueil ou laissez-les le scanner',cl_expires:'Le code expire à {t}',cl_pending:'Le code {c} attend la clinique · expire à {t}',cl_demo:'Démo : ouvrez le côté clinique, connectez-vous comme praticien, touchez « Ajouter un patient » et tapez ce code.',cl_open_clinic:'Ouvrir le côté clinique (démo)',
+ cl_pick:'Choisissez le document à partager',cl_shared:'Partagé avec votre clinique',cl_declined:'D’accord. La clinique verra « pas maintenant ».',cl_none_docs:'Aucun document pour cette personne.',cl_pick_one:'Choisissez au moins un sujet',cl_everything:'Tout',cl_demo2:'Démo : ouvrez le côté clinique et connectez-vous comme Rania (kinésithérapeute) pour voir Ahmed côté clinique.',
+ ch_q:'Qui êtes-vous ?',ch_ind:'Particulier',ch_ind_s:'Vos dossiers médicaux et ceux de votre famille, au même endroit.',ch_cl:'Clinique',ch_cl_s:'Pour la direction, les praticiens et l’accueil.',cl_clinic_q:'Vous êtes une clinique ?',cl_clinic_login:'Connexion clinique (direction, praticiens, accueil)',cl_report:'Compte rendu de visite',cl_instr:'Consignes après votre visite'},
+ar:{tab_clinics:'العيادات',cl_title:'عياداتي',cl_sub:'شارك جوازك الصحي مع عيادة، واستلم تقاريرها وتذكيراتها هنا.',cl_share:'المشاركة مع عيادة',cl_empty:'لا تشارك مع أي عيادة بعد. عند زيارة عيادة، اضغط «المشاركة مع عيادة» وأظهر لهم الرمز.',
+ cl_reminder:'تذكير',cl_due:'حان وقت حجز زيارتك القادمة: {w}.',cl_call:'الاتصال بالعيادة',cl_request:'طلب من عيادتك',cl_asked:'{who} يطلب: {what}',cl_shareit:'مشاركة',cl_notnow:'ليس الآن',
+ cl_new:'جديد من العيادة',cl_addrec:'إضافة إلى سجلاتي',cl_added:'في سجلاتك',cl_sharing:'مشاركة مفعّلة',cl_notsharing:'لا مشاركة',cl_until:'الوصول حتى {d}',cl_untilstop:'الوصول حتى توقفه',cl_since:'تمت المشاركة {d}',cl_cansee:'يمكنهم رؤية',cl_hidden:'مخفي',cl_change:'تعديل',cl_stop:'إيقاف المشاركة',cl_stopped:'تم إيقاف المشاركة. لم تعد العيادة ترى جوازك.',
+ cl_what:'1. ماذا تشارك',cl_always:'تتم مشاركة الحساسية والأدوية والحالات الصحية دائماً من أجل سلامتك.',cl_long:'2. لأي مدة',cl_visit:'هذه الزيارة',cl_3m:'3 أشهر',cl_open:'حتى أوقفها',cl_phone:'رقم هاتفك (لتذكيرات العيادة)',cl_make:'إنشاء رمز المشاركة',
+ cl_show:'أظهر هذا للاستقبال أو دعهم يمسحونه',cl_expires:'ينتهي الرمز عند {t}',cl_pending:'الرمز {c} بانتظار العيادة · ينتهي عند {t}',cl_demo:'تجربة: افتح جانب العيادة، سجّل الدخول كمعالج، اضغط «إضافة مريض» واكتب هذا الرمز.',cl_open_clinic:'فتح جانب العيادة (تجربة)',
+ cl_pick:'اختر المستند للمشاركة',cl_shared:'تمت المشاركة مع عيادتك',cl_declined:'حسناً. سترى العيادة أنك قلت ليس الآن.',cl_none_docs:'لا توجد مستندات لهذا الشخص بعد.',cl_pick_one:'اختر موضوعاً واحداً على الأقل',cl_everything:'كل شيء',cl_demo2:'تجربة: افتح جانب العيادة وسجّل الدخول باسم رانيا (معالجة فيزيائية) لترى أحمد من جهة العيادة.',
+ ch_q:'من أنت؟',ch_ind:'فرد',ch_ind_s:'سجلاتك الطبية وسجلات عائلتك في مكان واحد.',ch_cl:'عيادة',ch_cl_s:'للمالكين والمعالجين والاستقبال.',cl_clinic_q:'هل أنت عيادة؟',cl_clinic_login:'دخول العيادة (المالك، المعالجون، الاستقبال)',cl_report:'تقرير الزيارة',cl_instr:'تعليمات بعد زيارتك'}};
+Object.keys(CL).forEach(l=>{STR[l]=STR[l]||{};Object.assign(STR[l],CL[l]);});
+const CLINIC_DB='hp_clinic_roles_v1',BRIDGE='hp_bridge';
+const clDB=()=>store.get(CLINIC_DB);
+const myPid=()=>(state.mode==='demo'?'demo':state.account)+'_'+state.profile;
+const bridge=()=>store.get(BRIDGE)||{};
+const topics=()=>{const m={};mine().forEach(r=>(r.tags&&r.tags.length?r.tags:[r.type]).forEach(g=>{(m[g]=m[g]||[]).push(r);}));return Object.entries(m).sort((a,b)=>b[1].length-a[1].length);};
+const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
+const topicName=g=>TYPES[g]?tl(g):cap(g);
+const dAgo=dt=>Math.round((new Date(dt+'T12:00:00')-new Date(TODAY+'T12:00:00'))/864e5);
+function snapshot(){const p=me(),meds=mine().filter(r=>r.type==='rx'&&r.active).map(r=>r.title);
+ return {name:pname(p),age:p.age,sex:p.sex?(String(p.sex)[0].toUpperCase()==='F'?'F':'M'):'—',lang:LANGS[state.lang]?{en:'English',fr:'French',ar:'Arabic'}[state.lang]:'English',blood:p.blood,allergies:EN(p.allergies)||'None recorded',conditions:EN(p.conditions)||'None recorded',contact:EN(p.contact)||'—',meds:meds.join('; ')||'None recorded',
+  issues:topics().map(([g,rs])=>({id:g,t:cap(g),docs:rs.map(r=>[r.title,dAgo(r.date),TYPES[r.type]||r.type,r.provider||'']).sort((a,b)=>b[1]-a[1])}))};}
+function writeBridge(fn){const b=bridge(),pid=myPid();b[pid]=b[pid]||{codes:[]};fn(b[pid]);Object.assign(b[pid],snapshot(),{updated:Date.now()});store.set(BRIDGE,b);}
+function clinicRec(){const db=clDB();return db?{db,p:db.patients.find(x=>x.id===myPid())}:{db:null,p:null};}
+const fmtT2=ts=>new Date(ts).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
+const fmtD2=ts=>new Date(ts).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'});
+function realQR(text){try{const q=new QRLIB.QRCode(-1,QRLIB.ECL.M);q.addData(text);q.make();const n=q.getModuleCount(),c=6,m=3;let r='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))r+=`<rect x="${(x+m)*c}" y="${(y+m)*c}" width="${c}" height="${c}"/>`;const s=(n+2*m)*c;return `<svg width="200" height="200" viewBox="0 0 ${s} ${s}" role="img" aria-label="QR code"><rect width="${s}" height="${s}" fill="#fff"/><g fill="#13201C">${r}</g></svg>`;}catch(e){return qrSvg(text);}}
+function renderClinics(){
+ const {db,p}=clinicRec(),b=bridge()[myPid()]||{},now=Date.now(),cname=db?db.clinic.name:'';
+ const live=p&&p.share&&p.share.active&&(!p.share.until||p.share.until>now);
+ const pend=(b.codes||[]).filter(c=>c.exp>now&&!(db&&db.codes.some(x=>x.code===c.code&&x.used)));
+ const staff=id=>db?((db.staff.find(s=>s.id===id)||{}).short||''):'';
+ let h=`<div class="top"><div><h1>${t('cl_title')}</h1><div class="muted small" style="margin-top:4px">${t('cl_sub')}</div></div></div>
+ <button class="btn" type="button" data-cl="share">${t('cl_share')}</button>`;
+ pend.forEach(c=>{h+=`<button type="button" class="card" data-cl="showcode" data-x="${c.code}" style="margin-top:12px;width:100%;text-align:start;cursor:pointer;border-style:dashed"><b dir="ltr">${t('cl_pending',{c:c.code,t:fmtT2(c.exp)})}</b></button>`;});
+ if(p){
+  (db.fus||[]).filter(f=>f.pid===p.id&&f.status==='open'&&f.reminders.length).forEach(f=>{h+=`<div class="card" style="margin-top:12px;border-color:#E8C77A;background:#FFFBF0"><span class="badge" style="background:#FCEFD2;color:#8A5A00">${t('cl_reminder')} · ${esc(cname)}</span><p style="margin:10px 0">${esc(t('cl_due',{w:f.why}))}</p><button class="btn ghost" type="button" data-cl="call" style="height:44px">${t('cl_call')}</button></div>`;});
+  p.requests.filter(r=>r.status==='waiting').forEach(r=>{h+=`<div class="card" style="margin-top:12px"><span class="badge good">${t('cl_request')}</span><p style="margin:10px 0">${esc(t('cl_asked',{who:staff(r.by)||cname,what:r.what}))}</p><div style="display:flex;gap:10px"><button class="btn" type="button" data-cl="req" data-x="${r.id}" style="height:44px">${t('cl_shareit')}</button><button class="btn ghost" type="button" data-cl="decline" data-x="${r.id}" style="height:44px">${t('cl_notnow')}</button></div></div>`;});
+  p.sent.slice().reverse().forEach((s,i)=>{const key=s.t+'';const added=(b.added||[]).includes(key);h+=`<div class="card" style="margin-top:12px"><span class="badge good">${t('cl_new')} · ${esc(cname)}</span><div style="margin-top:8px"><b>${esc(s.title)}</b> <span class="muted small">${fmtD2(s.t)}${s.by?' · '+esc(staff(s.by)):''}</span></div>${s.issue&&s.issue!=='—'?`<div class="muted small">${esc(s.issue)}</div>`:''}
+   ${added?`<div class="small" style="color:var(--accent);font-weight:600;margin-top:8px">✓ ${t('cl_added')}</div>`:`<button class="btn ghost" type="button" data-cl="addrec" data-x="${key}" style="height:44px;margin-top:10px">${t('cl_addrec')}</button>`}</div>`;});
+  if(p.share){const iss=(p.passport&&p.passport.issues)||[];h+=`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(cname)}</b><span class="badge ${live?'good':''}" style="${live?'':'background:#EEF2F0;color:var(--muted)'}">${live?t('cl_sharing'):t('cl_notsharing')}</span></div>
+   ${live?`<div class="muted small" style="margin-top:4px">${p.share.until?t('cl_until',{d:fmtD2(p.share.until)}):t('cl_untilstop')} · ${t('cl_since',{d:fmtD2(p.share.since)})}</div>
+   <div class="small" style="margin-top:10px"><b>${t('cl_cansee')}:</b> ${iss.filter(i=>p.share.issues.includes(i.id)).map(i=>esc(i.t)).join(', ')}, ${esc(t('allergies').toLowerCase())}</div>
+   ${iss.some(i=>!p.share.issues.includes(i.id))?`<div class="muted small"><b>${t('cl_hidden')}:</b> ${iss.filter(i=>!p.share.issues.includes(i.id)).map(i=>esc(i.t)).join(', ')}</div>`:''}
+   <div style="display:flex;gap:10px;margin-top:12px"><button class="btn ghost" type="button" data-cl="share" style="height:44px">${t('cl_change')}</button><button class="btn ghost" type="button" data-cl="stop" style="height:44px;color:#A4470F">${t('cl_stop')}</button></div>`:''}</div>`;}
+ }
+ if(!p&&!pend.length)h+=`<div class="card muted" style="margin-top:12px;line-height:1.5">${t('cl_empty')}</div>`;
+ h+=`<div class="muted small" style="margin-top:14px">${t('cl_demo2')}</div><a class="btn ghost" href="clinic.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;height:46px">${t('cl_open_clinic')}</a>`;
+ return h;
+}
+function openShareSheet(){
+ const tp=topics(),{p}=clinicRec(),sel=new Set(p&&p.share?p.share.issues:tp.map(x=>x[0]));let dur='3m';
+ const b=bridge()[myPid()]||{};
+ openSheet(`<h2 style="margin-bottom:6px">${t('cl_share')}</h2>
+ <h3 style="margin-top:14px">${t('cl_what')}</h3>${tp.length?tp.map(([g,rs])=>`<label class="toggle" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-topic="${esc(g)}" ${sel.has(g)?'checked':''}><span>${esc(topicName(g))}</span></span><span class="muted small">${rs.length}</span></label>`).join(''):`<div class="muted small">${t('cl_none_docs')}</div>`}
+ <div class="muted small" style="margin:8px 0 0">${t('cl_always')}</div>
+ <h3 style="margin-top:16px">${t('cl_long')}</h3><div class="chips" id="durs">${[['visit','cl_visit'],['3m','cl_3m'],['open','cl_open']].map(([k,l])=>`<button type="button" class="chip ${k===dur?'on':''}" data-dur="${k}">${t(l)}</button>`).join('')}</div>
+ <label class="f" for="clPhone">${t('cl_phone')}</label><input class="in" id="clPhone" type="tel" dir="ltr" value="${esc(b.phone||'')}" placeholder="+971 5x xxx xxxx">
+ <button class="btn" type="button" id="clMake" style="margin-top:16px">${t('cl_make')}</button>
+ <button class="btn ghost" type="button" data-close style="margin-top:10px">${t('close')}</button>`);
+ document.querySelectorAll('#durs [data-dur]').forEach(x=>x.onclick=()=>{dur=x.dataset.dur;document.querySelectorAll('#durs .chip').forEach(c=>c.classList.toggle('on',c===x));});
+ $('#clMake').onclick=()=>{const picked=[...document.querySelectorAll('[data-topic]')].filter(x=>x.checked).map(x=>x.dataset.topic);if(tp.length&&!picked.length){toast(t('cl_pick_one'));return;}
+  const code='HP-'+(1000+Math.floor(Math.random()*9000)),day=864e5,until=dur==='visit'?Date.now()+day:dur==='3m'?Date.now()+90*day:null,exp=Date.now()+10*60e3,phone=$('#clPhone').value.trim();
+  writeBridge(x=>{x.codes=(x.codes||[]).filter(c=>c.exp>Date.now());x.codes.push({code,issues:picked,until,exp});if(phone)x.phone=phone;});
+  showCode(code);render();};
+}
+function showCode(code){const c=((bridge()[myPid()]||{}).codes||[]).find(x=>x.code===code);if(!c)return;
+ openSheet(`<div style="text-align:center"><div class="muted small">${t('cl_show')}</div><div style="margin:12px auto;display:inline-block">${realQR('HEALTHPASSPORT:'+code)}</div><div dir="ltr" style="font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;letter-spacing:.06em">${code}</div><div class="muted small">${t('cl_expires',{t:fmtT2(c.exp)})}</div>
+ <div class="note" style="margin-top:14px;text-align:start">${t('cl_demo')}</div><a class="btn ghost" href="clinic.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;height:46px">${t('cl_open_clinic')}</a><button class="btn" type="button" data-close style="margin-top:10px">${t('close')}</button></div>`);}
+function clinicAction(a,x){
+ const {db,p}=clinicRec();
+ if(a==='share'){openShareSheet();return;}
+ if(a==='showcode'){showCode(x);return;}
+ if(a==='call'){toast((db&&db.clinic.phone)||'+971 4 000 0000');return;}
+ if(!db||!p)return;
+ const saveDB=()=>{store.set(CLINIC_DB,db);};
+ if(a==='stop'){p.share.active=false;db.audit.unshift({t:Date.now(),who:'patient',what:`${p.name} ended access for this clinic`});saveDB();toast(t('cl_stopped'));render();return;}
+ if(a==='decline'){const r=p.requests.find(z=>z.id===x);r.status='declined';saveDB();toast(t('cl_declined'));render();return;}
+ if(a==='req'){const docs=sorted();openSheet(`<h2 style="margin-bottom:10px">${t('cl_pick')}</h2>${docs.map(r=>`<button type="button" class="rec" data-pickdoc="${r.id}"><span class="t">${esc(r.title)}</span><span class="s" style="margin-inline-start:auto">${fmtDate(r.date)}</span></button>`).join('')||`<div class="muted">${t('cl_none_docs')}</div>`}<button class="btn ghost" type="button" data-close style="margin-top:10px">${t('close')}</button>`);
+  document.querySelectorAll('[data-pickdoc]').forEach(el=>el.onclick=()=>{const rec=records.find(z=>z.id===el.dataset.pickdoc),r=p.requests.find(z=>z.id===x);r.status='shared';r.doc=rec.title;
+   const g=(rec.tags&&rec.tags[0])||rec.type;let iss=p.passport.issues.find(i=>i.id===g);if(!iss){iss={id:g,t:cap(g),docs:[]};p.passport.issues.push(iss);}iss.docs.push([rec.title,dAgo(rec.date),TYPES[rec.type]||rec.type,rec.provider||'']);if(!p.share.issues.includes(g))p.share.issues.push(g);
+   db.audit.unshift({t:Date.now(),who:'patient',what:`${p.name} shared "${rec.title}"`});saveDB();closeSheet();toast(t('cl_shared'));render();});return;}
+ if(a==='addrec'){const s=p.sent.find(z=>String(z.t)===x);if(!s)return;records.push({id:'C'+Date.now().toString(36),profile:state.profile,date:new Date(s.t).toISOString().slice(0,10),type:'rep',title:s.title,provider:db.clinic.name,tags:[],values:{},notes:(s.issue&&s.issue!=='—'?s.issue+'. ':'')+'Sent by '+db.clinic.name+' through Health Passport.'});save();
+  const bb=bridge(),pid=myPid();bb[pid]=bb[pid]||{codes:[]};bb[pid].added=(bb[pid].added||[]).concat(x);store.set(BRIDGE,bb);toast(t('cl_added'));render();return;}
+}
+/* demo: if the clinic side was never opened on this device, load it once in the background so the sample clinic exists */
+if(!clDB()){try{const f=document.createElement('iframe');f.src='clinic.html';f.style.cssText='position:absolute;width:1px;height:1px;opacity:0;border:0;left:-9999px';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.onload=()=>{setTimeout(()=>{f.remove();if(state.tab==='clinics')render();},300);};document.body.appendChild(f);}catch(e){}}
+document.addEventListener('click',e=>{const tg=e.target.closest('[data-cl]');if(!tg)return;e.preventDefault();clinicAction(tg.dataset.cl,tg.dataset.x);});
+render();
+
+</script>
+</body>
+</html>
