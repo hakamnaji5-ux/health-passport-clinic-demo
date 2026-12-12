@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d5c63">
+<title>Health Passport Clinic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical, working tool — each role sees only what it needs.
+   IDEA: one Health Passport app, two sides; the clinic side has owner, clinician and reception desks.
+   PICTURE: the working screens themselves — call list, patient profile, team table.
+   COLOUR and TYPE: white ground, deep teal lead, coral only for safety and overdue; Inter Tight + Inter.
+   LAYOUT: start → login → role workspace with left rail; patient side in a phone-width column. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f6,#0f1719);--card:light-dark(#fff,#172225);--ink:light-dark(#10232a,#e6eef0);--mut:light-dark(#5a6b70,#9fb0b4);
+--line:light-dark(#e2e8e9,#26353a);--teal:light-dark(#0d5c63,#4fb3bb);--teal2:light-dark(#e3f0f1,#1d3438);--coral:light-dark(#c8432a,#ff7a5c);--coral2:light-dark(#fbe9e5,#3a2420);
+--gold:light-dark(#8f5c00,#e0a640);--gold2:light-dark(#fbf1dc,#3a2f1a);--grey:light-dark(#c9d3d5,#3c4c51);--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,.num,.brand{font-family:"Inter Tight",Inter,sans-serif}
+h1{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:0;text-wrap:balance}h2{font-size:18px;margin:0 0 6px}h3{font-size:15px;margin:0 0 4px}
+button,input,select,textarea{font:inherit;color:inherit}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--teal);color:#fff;min-height:40px;white-space:nowrap}
+.btn.s{background:var(--teal2);color:var(--teal)}.btn.w{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.c{background:var(--coral2);color:var(--coral)}.btn.sm2{min-height:34px;padding:6px 11px;font-size:13px}
+.btn:focus-visible,.chip:focus-visible,.nav:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-c{background:var(--coral2);color:var(--coral)}.p-g{background:var(--gold2);color:var(--gold)}.p-t{background:var(--teal2);color:var(--teal)}.p-n{background:var(--line);color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sb{justify-content:space-between}
+input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 13px;font-size:16px}
+textarea.i{min-height:80px}label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 13px;cursor:pointer;font-size:13px;font-weight:600;min-height:36px}.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:start;font-size:12px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}tr.ck{cursor:pointer}tr.ck:hover td{background:var(--teal2)}.r{text-align:end}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;transition:opacity .3s;pointer-events:none}
+.modal{position:fixed;inset:0;background:rgba(10,25,30,.5);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{background:var(--bg);border-radius:18px;padding:20px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+/* start / login */
+.hero{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--teal);color:#fff}
+.hero .in{max-width:880px;width:100%}.hero h1{font-size:clamp(30px,5vw,46px);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.door{background:var(--card);color:var(--ink);border-radius:18px;padding:24px;text-align:start;border:0;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:190px}
+.door b{font-family:"Inter Tight";font-size:22px}.door .go{margin-top:auto;color:var(--teal);font-weight:600}
+.login{display:grid;grid-template-columns:1fr 1.1fr;min-height:100vh}
+.login .side{background:var(--teal);color:#fff;padding:40px}.login .side .card{background:rgba(255,255,255,.1);border:0;color:#fff}
+.login .main{padding:40px;display:flex;align-items:center;justify-content:center}.login form{width:100%;max-width:420px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.rolec{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;cursor:pointer;text-align:start}.rolec.on{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.rolec b{display:block;font-size:14px}.rolec span{font-size:12px;color:var(--mut)}
+/* clinic shell */
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--card);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:3px}
+.brand{font-weight:700;font-size:17px;color:var(--teal);margin:0 8px}.cl{font-size:13px;color:var(--mut);margin:2px 8px 16px}
+.nav{display:flex;align-items:center;gap:10px;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer;text-align:start;font-weight:600;color:var(--mut);min-height:44px;width:100%}
+.nav.on{background:var(--teal2);color:var(--teal)}.nav:hover{color:var(--ink)}.nav .b{margin-inline-start:auto;background:var(--coral);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px}
+.who{border-top:1px solid var(--line);padding:12px 8px 0;margin-top:auto;font-size:13px}
+.rolepill{display:inline-block;background:var(--gold2);color:var(--gold);border-radius:99px;padding:1px 8px;font-size:11.5px;font-weight:700;margin-top:2px}
+main{padding:clamp(16px,3vw,30px);max-width:1200px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi .num{font-size:28px;font-weight:700;line-height:1.1}.kpi .l{font-size:13px;color:var(--mut)}
+.g2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}.g2e{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.ai{background:var(--teal2);border-radius:var(--r);padding:16px}
+.safety{border:2px solid var(--coral);border-radius:var(--r);overflow:hidden;background:var(--card)}.safety .h{background:var(--coral);color:#fff;padding:7px 14px;font-weight:600;font-size:14px}
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.sg>div{padding:10px 14px;border-inline-end:1px solid var(--line)}.sg>div:last-child{border:0}
+.k{font-size:12px;color:var(--mut)}
+.li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+.hb{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 48px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.hb .bar{height:12px;border-radius:6px;background:var(--teal2);overflow:hidden}.hb .bar i{display:block;height:100%;background:var(--teal)}.hb .v{text-align:end;font-weight:600}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:12.5px;color:var(--mut);margin-top:22px}
+.hide{display:none!important}
+.mtop{display:none}
+/* patient phone */
+.phone{max-width:460px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
+.phead{background:var(--teal);color:#fff;padding:16px 18px}.pbody{padding:16px;flex:1;padding-bottom:90px}
+.pnav{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line)}
+.pnav button{border:0;background:none;padding:12px 4px;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer;min-height:52px}.pnav button.on{color:var(--teal)}
+.qr{text-align:center}.qr canvas{width:200px;height:200px;image-rendering:pixelated}
+.code{font-family:"Inter Tight";font-size:30px;font-weight:700;letter-spacing:.06em}
+@media(max-width:980px){.kpis{grid-template-columns:1fr 1fr}.g2,.g2e{grid-template-columns:1fr}.sg{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.shell{grid-template-columns:1fr}.rail{display:none}.mtop{display:flex;gap:6px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line);padding:8px;position:sticky;top:0;z-index:5;align-items:center}
+ .mtop button{flex:none}.two,.login{grid-template-columns:1fr}.login .side{display:none}.roles{grid-template-columns:1fr}.hm{display:none}
+ .hb{grid-template-columns:minmax(0,1fr) 48px}.hb .bar{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal hide"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="toast" style="opacity:0"></div>
+<script>
+var QRLIB=(function(){var M={};function req(n){n=n.replace(/^\.\//,"").replace(/\.js$/,"");var x=M[n];if(!x.done){x.done=1;x.fn(x.m,x.m.exports)}return x.m.exports}
+M["QR8bitByte"]={m:{exports:{}},fn:function(module,exports){var QRMode = req('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+}};
+M["QRBitBuffer"]={m:{exports:{}},fn:function(module,exports){function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+}};
+M["QRErrorCorrectLevel"]={m:{exports:{}},fn:function(module,exports){module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+}};
+M["QRMaskPattern"]={m:{exports:{}},fn:function(module,exports){module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+}};
+M["QRMath"]={m:{exports:{}},fn:function(module,exports){var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+}};
+M["QRMode"]={m:{exports:{}},fn:function(module,exports){module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+}};
+M["QRPolynomial"]={m:{exports:{}},fn:function(module,exports){var QRMath = req('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+}};
+M["QRRSBlock"]={m:{exports:{}},fn:function(module,exports){var QRErrorCorrectLevel = req('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+}};
+M["QRUtil"]={m:{exports:{}},fn:function(module,exports){var QRMode = req('./QRMode');
+var QRPolynomial = req('./QRPolynomial');
+var QRMath = req('./QRMath');
+var QRMaskPattern = req('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+}};
+M["index"]={m:{exports:{}},fn:function(module,exports){//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = req('./QR8bitByte');
+var QRUtil = req('./QRUtil');
+var QRPolynomial = req('./QRPolynomial');
+var QRRSBlock = req('./QRRSBlock');
+var QRBitBuffer = req('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+}};
+return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")}})();
+
+</script>
+<script>
+{
+/* ================= helpers ================= */
+const DAY = 864e5, NOW = new Date(); NOW.setHours(12, 0, 0, 0);
+const d0 = n => { const d = new Date(NOW.getTime() + n * DAY); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const at = (n, h, m) => d0(n) + ((h || 9) * 60 + (m || 0)) * 6e4;
+const fmtD = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const fmtDY = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtT = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const ago = t => { const n = Math.round((d0(0) - d0((t - NOW.getTime()) / DAY)) / DAY); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; };
+const daysLate = t => Math.max(0, Math.round((d0(0) - new Date(t).setHours(0, 0, 0, 0)) / DAY));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const aed = v => 'AED ' + Math.round(v).toLocaleString('en-US');
+const uid = () => Math.random().toString(36).slice(2, 9);
+let seed = 61206; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; const pick = a => a[Math.floor(rnd() * a.length)];
+const toast = m => { const e = document.getElementById('toast'); e.textContent = m; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.opacity = 0, 2600); };
+const KEY = 'hptry_clinic_roles_v1';
+
+/* ================= seed data (fictional) ================= */
+function seedDB() {
+  const staff = [
+    { id: 's1', name: 'Dr. Karim Saeed', short: 'Dr. Karim', role: 'owner', title: 'Owner / Manager', email: 'karim@sunrise-rehab.demo', pass: 'demo', active: true },
+    { id: 's2', name: 'Rania Aziz', short: 'Rania', role: 'clinician', title: 'Physiotherapist', spec: 'Physiotherapy', email: 'rania@sunrise-rehab.demo', pass: 'demo', active: true },
+    { id: 's3', name: 'Dr. Hassan Malik', short: 'Dr. Hassan', role: 'clinician', title: 'Orthopaedic doctor', spec: 'Orthopaedics', email: 'hassan@sunrise-rehab.demo', pass: 'demo', active: true },
+    { id: 's4', name: 'Mariam Joseph', short: 'Mariam', role: 'reception', title: 'Receptionist', email: 'mariam@sunrise-rehab.demo', pass: 'demo', active: true },
+    { id: 's5', name: 'Noor Sami', short: 'Noor', role: 'reception', title: 'Receptionist', email: 'noor@sunrise-rehab.demo', pass: 'demo', active: true },
+    { id: 's6', name: 'Joy Santos', short: 'Joy', role: 'reception', title: 'Receptionist', email: 'joy@sunrise-rehab.demo', pass: 'demo', active: true },
+    { id: 's7', name: 'Tariq Nouri', short: 'Tariq', role: 'clinician', title: 'Physiotherapist', spec: 'Physiotherapy', email: 'tariq@sunrise-rehab.demo', pass: 'demo', active: true }];
+  const P = [], F = [], audit = [];
+  const pt = o => { const p = Object.assign({ id: 'p' + (P.length + 1), visits: [], notes: [], requests: [], sent: [], share: null, passport: null, prefTime: 'Any time' }, o); P.push(p); return p; };
+  const fu = o => { const f = Object.assign({ id: 'f' + (F.length + 1), reminders: [], calls: [], status: 'open', type: 'review' }, o); F.push(f); return f; };
+  const sara = pt({ name: 'Sara Haddad', age: 38, sex: 'Female', phone: '+971 50 123 4567', lang: 'English', langs: 'English, Arabic', prefTime: 'Evenings', reason: 'Shoulder',
+    passport: { allergies: 'Penicillin', meds: 'Ibuprofen when needed; salbutamol inhaler', conditions: 'Asthma', surgery: 'Appendix removed, 2015', contact: 'Nadia Haddad (sister) · +971 50 000 1122', blood: 'O+',
+      issues: [
+        { id: 'i1', t: 'Right shoulder pain', docs: [['MRI right shoulder – summary', -53, 'Imaging', 'Imaging centre, Dubai'], ['Orthopaedic letter', -45, 'Doctor letter', 'Hospital, Dubai'], ['Shoulder X-ray', -60, 'Imaging', 'Imaging centre, Dubai'], ['Physio notes ×6', -26, 'Rehab notes', 'Sunrise Rehab Clinic']] },
+        { id: 'i2', t: 'Asthma', docs: [['Lung function test', -200, 'Test result', 'Hospital, Beirut'], ['Inhaler prescription', -90, 'Prescription', 'GP, Dubai']] },
+        { id: 'i3', t: 'Yearly check-ups', docs: [['Blood tests 2026', -120, 'Blood test', 'Private lab, Dubai'], ['Blood tests 2025', -480, 'Blood test', 'Private lab, Dubai']] }] },
+    summary: { Physiotherapy: ['Main issue: right shoulder pain since September 2026, worse lifting overhead.', 'MRI (' + fmtD(at(-53)) + '): report notes a partial supraspinatus tear.', 'Orthopaedic letter (' + fmtD(at(-45)) + '): conservative treatment, physio twice a week.', 'Current medicines: ibuprofen as needed; salbutamol inhaler for asthma.', 'Patient\'s question: "When can I go back to swimming?"'],
+      Orthopaedics: ['Right shoulder: MRI reports a partial supraspinatus tear; orthopaedic letter advises conservative treatment.', 'Physio progress: 4 of 6 sessions done; range of motion improving (physio notes).', 'Asthma on salbutamol inhaler. Previous surgery: appendix, 2015.'] } });
+  sara.share = { issues: ['i1', 'i2'], meds: true, since: at(-4, 10, 5), until: d0(86), active: true, via: 'scan' };
+  [[-43, 'Initial assessment', 450], [-40, 'Physio session 2 of 6', 350], [-33, 'Physio session 3 of 6', 350], [-26, 'Physio session 4 of 6', 350]].forEach(([n, w, p]) => sara.visits.push({ t: at(n, 18), what: w, by: 's2', paid: p }));
+  sara.notes.push({ by: 's2', t: at(-26, 19), text: 'Good progress on range of motion. Prefers evening appointments.' });
+  sara.requests.push({ id: 'r1', what: 'Full shoulder MRI report', by: 's2', t: at(-3, 11), status: 'waiting' });
+  sara.sent.push({ t: at(-26, 19, 30), title: 'Physio progress report', issue: 'Right shoulder pain', by: 's2', kind: 'report' });
+  fu({ pid: sara.id, owner: 's2', why: 'Shoulder rehab, 6-week review', due: at(-13), reminders: [{ t: at(-11, 9), ch: 'WhatsApp', lang: 'English' }] });
+
+  // Ahmed = the sample family in the Health Passport app (index.html), already linked
+  const ahmed = pt({ id: 'demo_ahmed', name: 'Ahmed', age: 38, sex: 'Male', phone: '+971 50 XXX XXXX', lang: 'English', langs: 'English, Arabic, French', prefTime: 'After 6 pm', reason: 'Knee (after ACL surgery)',
+    passport: { allergies: 'Penicillin', meds: 'Insulin (type 1 diabetes); Cholesterol medication (statin)', conditions: 'Type 1 diabetes · High cholesterol', surgery: 'ACL reconstruction, left knee, 2022', contact: 'Sara (wife) · +971 50 XXX XXXX', blood: 'O+',
+      issues: [
+        { id: 'knee', t: 'Knee', docs: [['Knee MRI – ACL tear', -1720, 'Imaging', 'Gulf Orthopedic & Sports Hospital'], ['ACL reconstruction – operation report', -1680, 'Surgery', 'Gulf Orthopedic & Sports Hospital'], ['Physiotherapy prescription', -1675, 'Prescription', 'Dr. Khalid Mansour'], ['Physiotherapy discharge summary', -1585, 'Doctor report', 'Jumeirah Physio & Rehab Clinic'], ['Knee X-ray – 1 year after surgery', -1300, 'Imaging', 'Gulf Orthopedic & Sports Hospital']] },
+        { id: 'diabetes', t: 'Diabetes', docs: [['Blood test – high sugar symptoms', -1510, 'Blood test', 'Creek Medical Centre Lab'], ['Insulin prescription', -1500, 'Prescription', 'Endocrinology clinic'], ['Diabetes + lipid follow-up', -1126, 'Blood test', 'Marina Diagnostic Lab'], ['Diabetic eye exam', -300, 'Doctor report', 'Eye clinic, Dubai']] },
+        { id: 'cholesterol', t: 'Cholesterol', docs: [['Annual blood test', -1757, 'Blood test', 'Marina Diagnostic Lab'], ['Statin prescription', -1120, 'Prescription', 'Endocrinology clinic'], ['Lipid panel', -180, 'Blood test', 'Marina Diagnostic Lab']] },
+        { id: 'testosterone', t: 'Testosterone', docs: [['Hormone panel', -180, 'Blood test', 'Marina Diagnostic Lab']] }] },
+    summary: { Physiotherapy: ['Left knee: ACL reconstruction in 2022, then 24 physio sessions; discharge summary reports full range of motion.', 'Now: knee pain after running since October 2026 (patient\'s words).', 'Type 1 diabetes on insulin: plan sessions around meals; patient carries glucose.', 'Allergy: penicillin.', 'Patient\'s question: "Can I run a 10K in March?"'],
+      Orthopaedics: ['Previous ACL reconstruction, left knee (2022); X-ray one year later reported a well-positioned graft.', 'Current physio: 4 sessions since November, pain reported lower each week (physio notes).', 'Type 1 diabetes and high cholesterol, on insulin and a statin. Allergy: penicillin.'] } });
+  ahmed.share = { issues: ['knee', 'diabetes', 'cholesterol'], meds: true, since: at(-30, 18, 10), until: d0(60), active: true, via: 'scan' };
+  [[-30, 'Physio assessment', 's2', 450], [-27, 'Physio session 2 of 8', 's2', 350], [-23, 'Orthopaedic consultation', 's3', 600], [-20, 'Physio session 3 of 8', 's2', 350], [-16, 'Gait analysis + custom insoles', 's7', 900], [-13, 'Physio session 4 of 8', 's2', 350], [-6, 'Physio session 5 of 8', 's2', 350]].forEach(([n, w, b, p]) => ahmed.visits.push({ t: at(n, 18, 30), what: w, by: b, paid: p }));
+  ahmed.notes.push({ by: 's2', t: at(-30, 19), text: 'Type 1 diabetic: checks his sugar before sessions. Prefers after 6 pm.' }, { by: 's3', t: at(-23, 12), text: 'Graft looks fine clinically. Continue strengthening, review in 6 weeks.' }, { by: 's7', t: at(-16, 19), text: 'Insoles fitted. Re-check comfort in 4 weeks.' });
+  ahmed.sent.push({ t: at(-23, 12, 30), title: 'Orthopaedic consultation letter', issue: 'Knee', by: 's3', kind: 'report' }, { t: at(-16, 19, 10), title: 'Insole care instructions', issue: 'Knee', by: 's7', kind: 'instr' }, { t: at(-6, 19, 15), title: 'Home exercise plan – week 5', issue: 'Knee', by: 's2', kind: 'instr' });
+  ahmed.requests.push({ id: 'ra1', what: 'Knee X-ray from 2023 (full report)', by: 's3', t: at(-2, 11), status: 'waiting' });
+  fu({ pid: ahmed.id, owner: 's2', why: 'Knee rehab, sessions 6–8 not booked yet', due: at(-1), reminders: [{ t: at(0, 9), ch: 'WhatsApp', lang: 'English' }] });
+  fu({ pid: ahmed.id, owner: 's7', type: 'review', why: 'Insoles, 4-week comfort check', due: at(12) });
+  audit.push({ t: at(-30, 18, 10), who: 's2', what: "linked Ahmed's Passport by scan" });
+
+  const omar = pt({ name: 'Omar Khalid', age: 46, sex: 'Male', phone: '+971 55 987 6543', lang: 'Arabic', langs: 'Arabic', reason: 'Knee (post-op)' });
+  [[-95, 'Consultation', 550], [-70, 'Post-op review', 450]].forEach(([n, w, p]) => omar.visits.push({ t: at(n, 10), what: w, by: 's3', paid: p }));
+  fu({ pid: omar.id, owner: 's3', why: 'Post-op knee (ACL), 3-month check', due: at(-9) });
+
+  const lina = pt({ name: 'Lina Mansour', age: 41, sex: 'Female', phone: '+971 52 310 7788', lang: 'Arabic', langs: 'Arabic, English', reason: 'Lower back', prefTime: 'Mornings',
+    passport: { allergies: 'None recorded', meds: 'None', conditions: 'None', surgery: 'None', contact: 'Husband · +971 50 000 2211', blood: 'A+', issues: [{ id: 'i1', t: 'Lower back pain', docs: [['Lumbar spine MRI', -70, 'Imaging', 'Hospital, Dubai'], ['GP referral letter', -60, 'Doctor letter', 'GP, Sharjah']] }] },
+    summary: { Physiotherapy: ['Lower back pain for 3 months. MRI reports a mild disc bulge at L4–L5 with no nerve compression mentioned.', 'Stopped physio after 3 of 8 sessions.'] } });
+  lina.share = { issues: ['i1'], meds: true, since: at(-40, 9), until: null, active: true, via: 'scan' };
+  [[-38, 'Initial assessment', 450], [-35, 'Physio session 2 of 8', 350], [-31, 'Physio session 3 of 8', 350]].forEach(([n, w, p]) => lina.visits.push({ t: at(n, 9), what: w, by: 's2', paid: p }));
+  fu({ pid: lina.id, owner: 's2', type: 'stopped', why: 'Lower back, stopped after 3 of 8 sessions', due: at(-6), reminders: [{ t: at(-5, 9), ch: 'WhatsApp', lang: 'Arabic' }], calls: [{ t: at(-3, 15), by: 's4', out: 'No answer' }] });
+
+  const julien = pt({ name: 'Julien Moreau', age: 52, sex: 'Male', phone: '+971 52 444 1020', lang: 'French', langs: 'French, English', reason: 'Elbow',
+    passport: { allergies: 'Aspirin', meds: 'None', conditions: 'None', surgery: 'None', contact: 'Wife · +971 50 000 3344', blood: 'B+', issues: [{ id: 'i1', t: 'Tennis elbow', docs: [['Elbow ultrasound', -35, 'Imaging', 'Clinic, Paris']] }] },
+    summary: { Physiotherapy: ['Right tennis elbow for 2 months. Ultrasound report describes common extensor tendinopathy.', 'Allergy: aspirin.'] } });
+  julien.share = { issues: ['i1'], meds: true, since: at(-30, 9), until: d0(60), active: true, via: 'scan' };
+  [[-29, 'Initial assessment', 450], [-22, 'Physio session', 350]].forEach(([n, w, p]) => julien.visits.push({ t: at(n, 17), what: w, by: 's2', paid: p }));
+  fu({ pid: julien.id, owner: 's2', why: 'Tennis elbow, 4-week review', due: at(-1), reminders: [{ t: at(0, 8), ch: 'Email', lang: 'French' }], calls: [{ t: at(0, 10), by: 's4', out: 'Will call back' }] });
+
+  const aisha = pt({ name: 'Aisha Karim', age: 29, sex: 'Female', phone: '+971 56 220 9090', lang: 'English', langs: 'English', reason: 'Neck' });
+  aisha.visits.push({ t: at(-18, 16), what: 'Initial assessment', by: 's2', paid: 450 });
+  fu({ pid: aisha.id, owner: 's2', why: 'Neck pain, 2-week review', due: at(-4), reminders: [{ t: at(-3, 9), ch: 'SMS', lang: 'English' }] });
+
+  const youssef = pt({ name: 'Youssef Ali', age: 33, sex: 'Male', phone: '+971 50 771 4455', lang: 'Arabic', langs: 'Arabic, English', reason: 'Ankle',
+    passport: { allergies: 'None recorded', meds: 'Paracetamol when needed', conditions: 'None', surgery: 'None', contact: 'Brother · +971 50 000 4455', blood: 'O-', issues: [{ id: 'i1', t: 'Left ankle sprain', docs: [['Ankle X-ray', -9, 'Imaging', 'Hospital, Abu Dhabi'], ['Orthopaedic letter', -8, 'Doctor letter', 'Hospital, Abu Dhabi']] }] },
+    summary: { Orthopaedics: ['Left ankle sprain playing football, ' + fmtD(at(-10)) + '. X-ray report: no fracture.', 'Orthopaedic letter: grade 2 sprain, brace for 3 weeks.'], Physiotherapy: ['Left ankle grade 2 sprain (orthopaedic letter); no fracture on X-ray.'] } });
+  youssef.share = { issues: ['i1'], meds: true, since: at(0, 8, 42), until: d0(90), active: true, via: 'scan' };
+  youssef.visits.push({ t: at(0, 9, 30), what: 'Consultation', by: 's3', paid: 550 });
+  youssef.sent.push({ t: at(-1, 17, 30), title: 'Visit report', issue: 'Left ankle sprain', by: 's3', kind: 'report' });
+
+  const fatima = pt({ name: 'Fatima Rahman', age: 57, sex: 'Female', phone: '+971 55 300 1212', lang: 'English', langs: 'English, Urdu', reason: 'Neck',
+    passport: { allergies: 'Latex', meds: 'Metformin 500 mg twice daily', conditions: 'Type 2 diabetes', surgery: 'None', contact: 'Son · +971 50 000 5566', blood: 'A-', issues: [{ id: 'i1', t: 'Neck pain', docs: [['MRI cervical spine', -50, 'Imaging', 'Hospital, Dubai']] }, { id: 'i2', t: 'Diabetes check-ups', docs: [['HbA1c', -40, 'Blood test', 'Private lab, Dubai'], ['Diabetes clinic letter', -38, 'Doctor letter', 'Hospital, Karachi']] }] },
+    summary: { Physiotherapy: ['Neck pain with arm tingling. MRI (' + fmtD(at(-50)) + ') reports C5–C6 disc changes.', 'Type 2 diabetes on metformin. Allergy: latex (use non-latex gloves).'], Orthopaedics: ['Cervical spine MRI reports C5–C6 disc changes.', 'Type 2 diabetes on metformin. Allergy: latex.'] } });
+  fatima.share = { issues: ['i1', 'i2'], meds: true, since: at(-1, 14), until: null, active: true, via: 'scan' };
+
+  const khaled = pt({ name: 'Khaled Nasser', age: 61, sex: 'Male', phone: '+971 50 909 3030', lang: 'Arabic', langs: 'Arabic', reason: 'Hip (post-op)',
+    passport: { allergies: 'None recorded', meds: 'Apixaban 5 mg twice daily', conditions: 'Atrial fibrillation', surgery: 'Right hip replacement, Oct 2026', contact: 'Daughter · +971 50 000 6677', blood: 'AB+', issues: [{ id: 'i1', t: 'Right hip replacement', docs: [['Hip X-ray after surgery', -40, 'Imaging', 'Hospital, Dubai']] }] },
+    summary: { Orthopaedics: ['Right hip replacement in October 2026. Post-op X-ray report: implant in good position.', 'On apixaban (blood thinner) for atrial fibrillation.', 'Surgeon\'s discharge letter not yet in the Passport.'], Physiotherapy: ['Right hip replacement in October 2026; on apixaban (blood thinner).'] } });
+  khaled.share = { issues: ['i1'], meds: true, since: at(-12, 10), until: d0(80), active: true, via: 'scan' };
+  khaled.visits.push({ t: at(-12, 11), what: 'Consultation', by: 's3', paid: 550 });
+  khaled.requests.push({ id: 'r2', what: "Surgeon's discharge letter", by: 's3', t: at(0, 9), status: 'waiting' });
+  fu({ pid: khaled.id, owner: 's3', why: 'Hip replacement, 6-week review', due: at(3) });
+
+  const maya = pt({ name: 'Maya Saleh', age: 24, sex: 'Female', phone: '+971 54 118 2020', lang: 'English', langs: 'English', reason: 'Knee', invited: at(-5, 12) });
+  maya.visits.push({ t: at(-6, 15), what: 'Initial assessment', by: 's2', paid: 450 });
+  fu({ pid: maya.id, owner: 's2', why: 'Knee pain, 3-week review', due: at(15) });
+
+  // background history for the Overview (fictional)
+  const FN = ['Ahmed', 'Priya', 'John', 'Maria', 'Layla', 'Arjun', 'Chen', 'Sofia', 'Hassan', 'Nour', 'Daniel', 'Ravi', 'Grace', 'Mei', 'Tom', 'Zainab', 'Paolo', 'Hana', 'Samir', 'Ana', 'Yusuf', 'Elena', 'Ali', 'Leila', 'Rami'];
+  const LN = ['Saleh', 'Sharma', 'Miller', 'Santos', 'Khoury', 'Nair', 'Wang', 'Rossi', 'Qureshi', 'Brown', 'Ibrahim', 'Pillai', 'Reyes', 'Hamdan', 'Lin', 'Farouk', 'Walker', 'Bianchi', 'Kato', 'Fernandes'];
+  const REASONS = [['Lower back', .28], ['Knee', .21], ['Shoulder', .17], ['Neck', .14], ['Sports injury', .11], ['Ankle', .09]];
+  const used = new Set(P.map(p => p.name));
+  for (let i = 0; i < 110; i++) {
+    let nm; do { nm = pick(FN) + ' ' + pick(LN); } while (used.has(nm)); used.add(nm);
+    let r = rnd(), reason = REASONS[0][0]; for (const [x, w] of REASONS) { if (r < w) { reason = x; break; } r -= w; }
+    const linked = rnd() < .42, by = rnd() < .72 ? 's2' : 's3', start = -170 + Math.floor(rnd() * 150);
+    const p = pt({ name: nm, age: 22 + Math.floor(rnd() * 45), sex: rnd() < .5 ? 'Female' : 'Male', phone: '+971 5' + Math.floor(rnd() * 9) + ' ' + (100 + Math.floor(rnd() * 900)) + ' ' + (1000 + Math.floor(rnd() * 9000)), lang: pick(['English', 'English', 'Arabic', 'French']), reason, bg: true });
+    p.langs = p.lang;
+    if (linked) { p.passport = { allergies: rnd() < .15 ? pick(['Penicillin', 'Latex', 'Ibuprofen']) : 'None recorded', meds: 'None', conditions: 'None', surgery: 'None', contact: 'Family · +971 50 000 ' + (7000 + i), blood: pick(['O+', 'A+', 'B+']), issues: [{ id: 'i1', t: reason + ' pain', docs: [[reason + ' scan report', start - 10, 'Imaging', 'Imaging centre, Dubai']] }] };
+      p.summary = { Physiotherapy: [reason + ' pain. Scan report from ' + fmtD(at(start - 10)) + ' in the Passport.'], Orthopaedics: [reason + ' pain. Scan report from ' + fmtD(at(start - 10)) + ' in the Passport.'] };
+      p.share = { issues: ['i1'], meds: true, since: at(start, 9), until: null, active: true, via: 'scan' }; }
+    const n = by === 's2' ? 2 + Math.floor(rnd() * 5) : 1 + Math.floor(rnd() * 2);
+    for (let v = 0; v < n; v++) p.visits.push({ t: at(Math.min(-1, start + v * 7), 9 + Math.floor(rnd() * 9)), what: v ? (by === 's2' ? 'Physio session' : 'Review') : (by === 's2' ? 'Initial assessment' : 'Consultation'), by, paid: v ? (by === 's2' ? 350 : 450) : (by === 's2' ? 450 : 550) });
+    const due = start + n * 7 + 14;
+    if (due < -2) {
+      const month = new Date(at(due)).getMonth(), lateBoost = Math.max(0, 5 - (new Date(NOW).getMonth() - month + 12) % 12) * .03;
+      const back = rnd() < (linked ? .82 : .5) + lateBoost;
+      const f = fu({ pid: p.id, owner: by, why: reason + ' review', due: at(due), status: back ? 'booked' : 'missed', type: rnd() < .12 ? 'stopped' : 'review', viaReminder: back && rnd() < .45 });
+      if (f.viaReminder) f.reminders.push({ t: at(due + 2, 9), ch: pick(['WhatsApp', 'SMS', 'Email']), lang: p.lang });
+      f.bookedFor = back ? at(due + 3, 17) : null;
+    } else if (due < 8) fu({ pid: p.id, owner: by, why: reason + ' review', due: at(due) });
+    else if (rnd() < .5) fu({ pid: p.id, owner: by, type: 'recall', why: 'Yearly check-up recall', due: at(due + 200) });
+  }
+  // a few booked this week
+  F.filter(f => f.status === 'booked').slice(-3).forEach((f, i) => { f.bookedFor = at(1 + i, 17); });
+
+  audit.push({ t: at(0, 9, 12), who: 's2', what: "opened Sara Haddad's Passport" }, { t: at(0, 8, 55), who: 's4', what: 'sent a WhatsApp reminder to Omar Khalid' }, { t: at(-1, 17, 30), who: 's3', what: "sent a report to Youssef Ali's Passport" });
+  const rules = [{ id: 'u1', name: 'Post-op knee', desc: 'Review at 6 weeks and 3 months', on: true }, { id: 'u2', name: 'Shoulder rehab', desc: 'Review 6 weeks after first visit', on: true },
+    { id: 'u3', name: 'Missed 2 sessions in a row', desc: 'Add to "Stopped treatment"', on: true }, { id: 'u4', name: 'Yearly check-up', desc: 'Recall 12 months after last visit', on: true }];
+  return { clinic: { name: 'Sunrise Rehab Clinic', specs: 'Physiotherapy, Orthopaedics', channels: 'WhatsApp, SMS, Email' }, staff, patients: P, fus: F, audit, rules, codes: [], v: 3 };
+}
+function emptyDB() { const d = seedDB(); return Object.assign(d, { clinic: { name: '', specs: '', channels: 'WhatsApp, SMS, Email' }, staff: [], patients: [], fus: [], audit: [], codes: [] }); }
+let DB; try { DB = JSON.parse(localStorage.getItem(KEY)) } catch (e) {} if (!DB || DB.v !== 3) DB = emptyDB();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)) } catch (e) {} };
+save();
+
+/* ================= state & lookups ================= */
+const S = { view: 'clogin', role: 'clinician', tab: null, pat: null, fuf: 'overdue', q: '', ptab: 'clinics', shareSel: null, inv: null, done: 0 };
+const ME = () => S.user && S.user.kind === 'staff' ? DB.staff.find(s => s.id === S.user.id) : null;
+const PT = id => DB.patients.find(p => p.id === id), ST = id => DB.staff.find(s => s.id === id) || { short: '—', name: '—' };
+const linked = p => !!(p.share && p.share.active && (!p.share.until || p.share.until > Date.now()));
+const log = what => { const m = ME(); DB.audit.unshift({ t: Date.now(), who: m ? m.id : 'patient', what }); };
+const can = k => { const r = ME() && ME().role; return { medical: r !== 'reception', overview: r === 'owner', team: r === 'owner', allPatients: r !== 'clinician' }[k]; };
+const myPatients = () => { const m = ME(); return DB.patients.filter(p => m.role !== 'clinician' || p.visits.some(v => v.by === m.id) || DB.fus.some(f => f.pid === p.id && f.owner === m.id) || (linked(p) && !p.bg && !p.visits.length)); };
+const openF = () => DB.fus.filter(f => f.status === 'open');
+const overdue = () => openF().filter(f => f.due < d0(0) && f.type !== 'recall');
+const week = () => openF().filter(f => f.due >= d0(0) && f.due < d0(7));
+function retRate(days) { const F = DB.fus.filter(f => (f.status === 'booked' || f.status === 'missed') && f.due > d0(-days)); return F.length ? Math.round(F.filter(f => f.status === 'booked').length / F.length * 100) : 0; }
+
+/* ================= render root ================= */
+function render() {
+  const a = document.getElementById('app');
+  if (S.view === 'start') a.innerHTML = vStart();
+  else if (S.view === 'clogin') a.innerHTML = vLogin();
+  else if (S.view === 'invite') a.innerHTML = vInvite();
+  else if (S.view === 'patient') { a.innerHTML = vPatientApp(); const c = document.getElementById('qrc'); if (c && S.code) drawQR(c, S.code.code); }
+  else a.innerHTML = vClinic();
+}
+const demoNote = () => `<div class="note">Test version. Your clinic's data is saved only in this browser. <button class="btn w sm2" data-a="reset">Delete all clinic data</button></div>`;
+
+/* ================= start & login ================= */
+function vStart() {
+  return `<div class="hero"><div class="in"><div class="brand" style="color:#fff;margin:0">Health Passport</div><h1 style="margin-top:10px">Welcome. Who are you?</h1><p style="opacity:.85;margin:6px 0 0">One app, two sides. Pick yours to log in.</p>
+  <div class="two"><button class="door" data-a="toPatient"><b>Individual</b><span class="mut">Keep all your medical records in one place, for you and your family. Share them with clinics when you choose.</span><span class="go">Continue as individual →</span></button>
+  <button class="door" data-a="toClinic"><b>Clinic</b><span class="mut">For clinic owners, managers, clinicians and receptionists. Follow up patients and see the Passports they share.</span><span class="go">Continue as clinic →</span></button></div>
+  <p style="opacity:.8;font-size:13px;margin-top:18px">Patient and clinic accounts are kept completely separate. A patient login can never open the clinic side, and a clinic login can never open a patient's Passport unless the patient shares it.</p></div></div>`;
+}
+const ROLES = [['owner', 'Owner / Manager', 'Everything, team and settings'], ['clinician', 'Clinician', 'Own patients and their Passports'], ['reception', 'Receptionist', 'Call list and contacts only']];
+function vLogin() {
+  if (!DB.staff.length) return vReg();
+  const demo = DB.staff.filter(s => s.role === S.role && s.active && !s.invite);
+  return `<div class="login"><div class="side"><div class="brand" style="color:#fff;margin:0">Health Passport · Clinic</div><h2 style="margin-top:26px;font-size:22px">Where do my login details come from?</h2>
+   <div class="card" style="margin-top:12px"><ol style="margin:0;padding-inline-start:18px;line-height:1.8"><li>The clinic owner registers the clinic once.</li><li>The owner or manager invites each staff member by email and picks their role.</li><li>Staff open the invite, set their own password, and log in here.</li></ol></div>
+   <p style="opacity:.85;font-size:14px;margin-top:16px">Patients can't log in here. Clinic and patient accounts are separate.</p></div>
+  <div class="main"><form data-form="login"><button type="button" class="btn w sm2" data-a="home">← Back</button><h1 style="margin-top:16px">Log in to ${esc(DB.clinic.name)}</h1>
+   <label class="f">I am a…</label><div class="roles">${ROLES.map(([k, l, h]) => `<button type="button" class="rolec ${S.role === k ? 'on' : ''}" data-a="role" data-x="${k}"><b>${l}</b><span>${h}</span></button>`).join('')}</div>
+   <label class="f" for="em">Work email</label><input class="i" id="em" type="email" value="" autocomplete="username">
+   <label class="f" for="pw">Password</label><input class="i" id="pw" type="password" value="" autocomplete="current-password">
+   <div id="lerr" class="sm" style="color:var(--coral);min-height:20px;margin-top:6px"></div>
+   <button class="btn" style="width:100%">Log in as ${ROLES.find(r => r[0] === S.role)[1]}</button>
+   <div class="row sb" style="margin-top:14px"><button type="button" class="btn s sm2" data-a="toInvite">I have an invite: set my password</button><span class="sm mut">Forgot password? Ask your manager.</span></div>
+  </form></div></div>`;
+}
+function vReg() {
+  return `<div class="login"><div class="side"><div class="brand" style="color:#fff;margin:0">Health Passport · Clinic</div><h2 style="margin-top:26px;font-size:22px">Where do my login details come from?</h2>
+   <div class="card" style="margin-top:12px"><ol style="margin:0;padding-inline-start:18px;line-height:1.8"><li>The clinic owner registers the clinic once.</li><li>The owner or manager invites each staff member by email and picks their role.</li><li>Staff open the invite, set their own password, and log in here.</li></ol></div>
+   <p style="opacity:.85;font-size:14px;margin-top:16px">Patients can't log in here. Clinic and patient accounts are separate.</p></div>
+  <div class="main"><form data-form="creg"><button type="button" class="btn w sm2" data-a="home">← Back</button><h1 style="margin-top:16px">Register your clinic</h1>
+   <p class="mut" style="margin-top:4px">You become the owner. Once you're in, invite your team from the Team page.</p>
+   <label class="f" for="cn">Clinic name</label><input class="i" id="cn" autocomplete="organization">
+   <label class="f" for="cs">Specialties</label><input class="i" id="cs" placeholder="e.g. Physiotherapy, Orthopaedics">
+   <label class="f" for="on">Your full name</label><input class="i" id="on" autocomplete="name">
+   <label class="f" for="em">Work email</label><input class="i" id="em" type="email" autocomplete="username">
+   <label class="f" for="pw">Choose a password</label><input class="i" id="pw" type="password" autocomplete="new-password">
+   <div id="lerr" class="sm" style="color:var(--coral);min-height:20px;margin-top:6px"></div>
+   <button class="btn" style="width:100%">Create clinic account</button>
+  </form></div></div>`;
+}
+function vInvite() {
+  const s = S.inv && DB.staff.find(x => x.id === S.inv);
+  return `<div class="login"><div class="side"><div class="brand" style="color:#fff;margin:0">Health Passport · Clinic</div><h2 style="margin-top:26px">Set up your account</h2><p style="opacity:.85">Your manager invited you and chose your role. The link works once and expires in 7 days.</p></div>
+  <div class="main"><form data-form="${s ? 'setpw' : 'findinv'}"><button type="button" class="btn w sm2" data-a="toClinic">← Back to log in</button>
+  ${s ? `<h1 style="margin-top:16px">Welcome, ${esc(s.name.split(' ')[0])}</h1><div class="card" style="margin-top:12px"><div class="k">Clinic</div><b>${esc(DB.clinic.name)}</b><div class="k" style="margin-top:8px">Role (set by your manager)</div><b>${esc(s.title)}</b><div class="k" style="margin-top:8px">Email</div>${esc(s.email)}</div>
+    <label class="f" for="np">Create password</label><input class="i" id="np" type="password"><label class="f" for="ph">Phone for 2-step login code</label><input class="i" id="ph" type="tel" placeholder="+971 5x xxx xxxx">
+    <button class="btn" style="width:100%;margin-top:14px">Save and go to my dashboard</button>`
+  : `<h1 style="margin-top:16px">Open your invite</h1><p class="mut">Type the work email your invite was sent to.</p><label class="f" for="ie">Work email</label><input class="i" id="ie" type="email" value="${esc((DB.staff.find(x => x.invite) || {}).email || '')}">
+    <div id="ierr" class="sm" style="color:var(--coral);min-height:20px;margin-top:6px"></div><button class="btn" style="width:100%">Continue</button>
+    <div class="sm mut" style="margin-top:10px">Tip: log in as the owner, invite someone in Team &amp; settings, then come back here.</div>`}
+  </form></div></div>`;
+}
+
+/* ================= clinic shell ================= */
+function navFor(role) {
+  if (role === 'owner') return [['overview', 'Overview'], ['patients', 'Patients'], ['followups', 'Follow-ups'], ['trends', 'Trends'], ['team', 'Team & settings']];
+  if (role === 'reception') return [['calls', "Today's calls"], ['followups', 'Follow-ups'], ['contacts', 'Patient contacts']];
+  return [['home', 'Home'], ['patients', 'My patients'], ['followups', 'Follow-ups']];
+}
+function vClinic() {
+  const m = ME(); if (!m) { S.view = 'start'; return vStart(); }
+  const nav = navFor(m.role); if (!S.tab || !nav.some(n => n[0] === S.tab)) S.tab = nav[0][0];
+  const od = overdue().filter(f => m.role !== 'clinician' || f.owner === m.id).length;
+  const navH = nav.map(([k, l]) => `<button class="nav ${S.tab === k && !S.pat ? 'on' : ''}" data-a="tab" data-x="${k}">${l}${k === 'followups' && od ? `<span class="b">${od}</span>` : ''}</button>`).join('');
+  let body;
+  if (S.pat) body = m.role === 'reception' ? vContact(S.pat) : vProfile(S.pat);
+  else body = { overview: vOverview, trends: vTrends, patients: vPatients, followups: vFollow, team: vTeam, calls: vCalls, contacts: vContacts, home: vHome }[S.tab]();
+  return `<div class="shell"><aside class="rail"><div class="brand">Health Passport</div><div class="cl">${esc(DB.clinic.name)}</div>${navH}
+   <div class="who"><b>${esc(m.name)}</b><br><span class="rolepill">${esc(m.title)}</span><br><button class="btn w sm2" style="margin-top:10px" data-a="logout">Log out</button></div></aside>
+   <div><div class="mtop">${nav.map(([k, l]) => `<button class="btn ${S.tab === k && !S.pat ? '' : 'w'} sm2" data-a="tab" data-x="${k}">${l}</button>`).join('')}<button class="btn c sm2" data-a="logout">Log out</button></div>
+   <main>${body}${demoNote()}</main></div></div>`;
+}
+const callRow = (f, compact) => { const p = PT(f.pid), late = daysLate(f.due), lr = f.reminders.at(-1), lc = f.calls.at(-1);
+  return `<tr><td><b class="ck" data-a="pat" data-x="${p.id}" style="cursor:pointer">${esc(p.name)}</b> ${linked(p) ? '<span class="pill p-t">Passport</span>' : '<span class="pill p-n">No Passport</span>'}<div class="sm mut">${esc(f.why)}</div></td>
+  <td class="hm">${f.due < d0(0) ? `<span class="pill p-c">${late} day${late === 1 ? '' : 's'} late</span>` : `<span class="pill p-g">${fmtD(f.due)}</span>`}</td>
+  ${compact ? '' : `<td class="hm sm">${lr ? `${lr.ch} · ${lr.lang.slice(0, 2).toUpperCase()} · ${fmtD(lr.t)}` : '<span class="mut">Not sent</span>'}</td><td class="hm sm">${lc ? `${esc(lc.out)} · ${fmtD(lc.t)}` : '<span class="mut">Not called</span>'}</td>`}
+  <td class="r"><button class="btn s sm2" data-a="remind" data-x="${f.id}">${linked(p) ? 'Send WhatsApp' : 'Send SMS'}</button> <button class="btn sm2" data-a="callLog" data-x="${f.id}">Mark called</button></td></tr>`; };
+
+/* ---------- clinician home ---------- */
+function vHome() {
+  const m = ME(), mine = f => f.owner === m.id, od = overdue().filter(mine), wk = week().filter(mine);
+  const shared = DB.patients.filter(p => linked(p) && p.share.since > d0(-7)).sort((a, b) => b.share.since - a.share.since);
+  const waiting = DB.patients.flatMap(p => p.requests.filter(r => r.status === 'waiting').map(r => ({ p, r }))), inv = DB.patients.filter(p => p.invited && !linked(p));
+  const hr = new Date().getHours();
+  return `<div class="top"><div><div class="mut">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div><h1>${hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'}, ${esc(m.short)}</h1></div>
+   <div class="row"><input class="i" id="hq" placeholder="Search patients" style="width:220px"><button class="btn" data-a="addPat">+ Add patient</button></div></div>
+  <div class="kpis"><div class="card kpi"><div class="num">${wk.length}</div><div class="l">follow-up${wk.length === 1 ? '' : 's'} due this week</div></div><div class="card kpi"><div class="num" style="color:var(--coral)">${od.length}</div><div class="l">overdue, not booked · reception call list ready</div></div>
+   <div class="card kpi"><div class="num">${shared.length}</div><div class="l">Passports shared this week</div></div><div class="card kpi"><div class="num">${retRate(30)}%</div><div class="l">follow-up return rate (30 days)</div></div></div>
+  <div class="card" style="margin-top:16px;padding:12px 8px"><div class="row sb" style="padding:0 10px"><h2>Call today: overdue follow-ups</h2><button class="btn s sm2" data-a="tab" data-x="followups">See all follow-ups</button></div>
+   <table><thead><tr><th>Patient and reason</th><th class="hm">Should have returned</th><th></th></tr></thead><tbody>${od.sort((a, b) => a.due - b.due).slice(0, 5).map(f => callRow(f, true)).join('') || '<tr><td class="mut">No one overdue.</td></tr>'}</tbody></table></div>
+  <div class="g2e"><div class="card"><h2>Passports shared with you</h2>${shared.slice(0, 4).map(p => `<div class="li"><div style="flex:1"><b>${esc(p.name)}</b><div class="sm mut">Shared ${ago(p.share.since)}${p.share.since > d0(0) ? ', ' + fmtT(p.share.since) : ''} · ${p.passport.issues.filter(i => p.share.issues.includes(i.id)).map(i => esc(i.t)).join(', ')}</div></div><button class="btn s sm2" data-a="pat" data-x="${p.id}">Open pre-visit summary</button></div>`).join('') || '<div class="mut">None this week.</div>'}</div>
+   <div class="card"><h2>Waiting on patients</h2>${waiting.map(({ p, r }) => `<div class="li"><div style="flex:1"><b>${esc(p.name)}</b><div class="sm mut">Requested: ${esc(r.what)}</div></div><span class="sm mut">${ago(r.t)}</span></div>`).join('')}${inv.map(p => `<div class="li"><div style="flex:1"><b>${esc(p.name)}</b><div class="sm mut">Invited to create a Passport</div></div><span class="sm mut">${fmtD(p.invited)}</span></div>`).join('') || ''}${waiting.length + inv.length ? '' : '<div class="mut">Nothing pending.</div>'}</div></div>`;
+}
+
+/* ---------- patients list (owner + clinician) ---------- */
+function vPatients() {
+  const q = S.q.toLowerCase(), list = myPatients().filter(p => !q || p.name.toLowerCase().includes(q)).sort((a, b) => (b.visits.at(-1) || { t: 0 }).t - (a.visits.at(-1) || { t: 0 }).t);
+  return `<div class="top"><div><h1>${ME().role === 'clinician' ? 'My patients' : 'Patients'}</h1><div class="mut">${list.length} patients · ${list.filter(linked).length} with a linked Passport</div></div><button class="btn" data-a="addPat">+ Add patient</button></div>
+  <input class="i" id="pq" value="${esc(S.q)}" placeholder="Search by name" style="max-width:360px;margin-bottom:12px">
+  <div class="card" style="padding:6px 8px"><table><thead><tr><th>Patient</th><th class="hm">Reason</th><th class="hm">Last visit</th><th class="r">Visits</th><th>Passport</th></tr></thead><tbody>
+  ${list.map(p => `<tr class="ck" data-a="pat" data-x="${p.id}"><td><b>${esc(p.name)}</b>${linked(p) && p.passport.allergies !== 'None recorded' ? ' <span class="pill p-c">Allergy</span>' : ''}<div class="sm mut">${p.age} · ${esc(p.lang)}</div></td><td class="hm">${esc(p.reason)}</td><td class="hm">${p.visits.length ? fmtD(p.visits.at(-1).t) : '—'}</td><td class="r">${p.visits.length}</td><td>${linked(p) ? '<span class="pill p-t">Linked</span>' : p.invited ? '<span class="pill p-g">Invited</span>' : '<span class="pill p-n">No Passport</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- patient profile (medical roles) ---------- */
+function vProfile(id) {
+  const p = PT(id), m = ME(), L = linked(p), f = DB.fus.filter(x => x.pid === id).sort((a, b) => b.due - a.due), fo = f.find(x => x.status === 'open');
+  const spec = m.spec || 'Physiotherapy', sum = p.summary && (p.summary[spec] || p.summary.Physiotherapy || p.summary.Orthopaedics);
+  const total = p.visits.reduce((a, v) => a + v.paid, 0), shared = L ? p.passport.issues.filter(i => p.share.issues.includes(i.id)) : [], hidden = L ? p.passport.issues.filter(i => !p.share.issues.includes(i.id)) : [];
+  return `<button class="btn w sm2" data-a="back">← Back</button>
+  <div class="top" style="margin-top:14px"><div><h1>${esc(p.name)}</h1><div class="mut">${p.age} · ${esc(p.sex)} · ${esc(p.phone)} · speaks ${esc(p.langs)}</div>
+    <div class="row" style="margin-top:6px">${L ? `<span class="pill p-t">Passport linked</span><span class="pill p-n">Access ${p.share.until ? 'until ' + fmtDY(p.share.until) : 'until the patient stops it'}</span>` : p.share ? '<span class="pill p-c">Patient stopped sharing</span>' : '<span class="pill p-n">No Passport yet</span>'}${fo && fo.due < d0(0) ? `<span class="pill p-c">Follow-up overdue ${daysLate(fo.due)} days</span>` : ''}</div></div>
+   <div class="row">${L ? '<button class="btn w" data-a="reqDoc" data-x="' + id + '">Request document</button>' : `<button class="btn w" data-a="invite" data-x="${id}">${p.invited ? 'Invite again' : 'Invite to Passport'}</button>`}<button class="btn w" data-a="refer" data-x="${id}">Refer</button><button class="btn" data-a="send" data-x="${id}">Send to ${L ? 'Passport' : 'patient'}</button></div></div>
+  ${L ? `<div class="safety"><div class="h">Check before treatment</div><div class="sg"><div><div class="k">Allergies</div><b style="color:var(--coral)">${esc(p.passport.allergies)}</b></div><div><div class="k">Current medicines</div>${esc(p.passport.meds)}</div><div><div class="k">Conditions</div>${esc(p.passport.conditions)}</div><div><div class="k">Surgery</div>${esc(p.passport.surgery)}</div></div></div>` : ''}
+  <div class="g2"><div>
+   ${L && sum ? `<div class="ai"><div class="row sb"><b>Pre-visit summary · ${esc(spec)}</b><span class="sm mut">AI · from ${shared.reduce((a, i) => a + i.docs.length, 0)} shared documents</span></div><ul style="margin:8px 0;padding-inline-start:18px">${sum.map(s => `<li>${esc(s)}</li>`).join('')}</ul><div class="sm mut">Summary of the patient's own documents. Not a diagnosis.</div></div>` : !L ? (p.share ? `<div class="card"><b>The patient stopped sharing</b><div class="mut sm">Their Passport, summary and documents are hidden. Visits at this clinic and your notes stay. Ask them to share again at their next visit.</div></div>` : `<div class="card"><b>No shared Passport</b><div class="mut sm">This patient hasn't linked a Health Passport, so there's no history or summary. Invite them, and their records can come with them next time.</div></div>`) : ''}
+   <div class="card" style="margin-top:16px;padding:12px 8px"><div class="row sb" style="padding:0 10px"><h2>Visits at this clinic · ${p.visits.length}</h2><span class="sm mut">Total paid ${aed(total)}</span></div>
+    <table><thead><tr><th>Date</th><th>Service</th><th class="hm">Clinician</th><th class="r">Paid</th></tr></thead><tbody>${p.visits.slice().reverse().map(v => `<tr><td>${fmtDY(v.t)}</td><td>${esc(v.what)}</td><td class="hm">${esc(ST(v.by).short)}</td><td class="r">${aed(v.paid)}</td></tr>`).join('') || '<tr><td class="mut">No visits yet.</td></tr>'}</tbody></table>
+    <div style="padding:8px 10px"><button class="btn s sm2" data-a="addVisit" data-x="${id}">+ Add visit</button></div></div>
+   <div class="card" style="margin-top:16px"><div class="row sb"><h2>Follow-up</h2><button class="btn s sm2" data-a="setFu" data-x="${id}">Set follow-up</button></div>
+    ${fo ? `<div><b>${esc(fo.why)}</b> ${fo.due < d0(0) ? `was due ${fmtD(fo.due)}. <span style="color:var(--coral)">Not booked.</span>` : `due ${fmtD(fo.due)}.`}</div><div class="sm mut">${fo.reminders.length ? `Reminder sent ${fmtD(fo.reminders.at(-1).t)} (${fo.reminders.at(-1).ch}, ${fo.reminders.at(-1).lang})` : 'No reminder sent yet'}${fo.calls.length ? ` · last call: ${esc(fo.calls.at(-1).out)}` : ''}</div>
+     <div class="row" style="margin-top:10px"><button class="btn s sm2" data-a="remind" data-x="${fo.id}">Send reminder</button><button class="btn sm2" data-a="callLog" data-x="${fo.id}">Mark called</button><button class="btn w sm2" data-a="booked" data-x="${fo.id}">Booked</button></div>` : '<div class="mut">No open follow-up.</div>'}</div>
+  </div><div>
+   ${L ? `<div class="card"><h2>Shared Passport</h2><div class="sm mut">Shared by ${p.share.via === 'scan' ? 'scan' : 'code'}, ${fmtD(p.share.since)} · emergency contact: ${esc(p.passport.contact)} · blood ${esc(p.passport.blood)}</div>
+     ${shared.map(i => `<details style="margin-top:10px"><summary><b>${esc(i.t)}</b> <span class="sm mut">${i.docs.length} documents</span></summary><table style="margin-top:6px"><tbody>${i.docs.slice().sort((a, b) => b[1] - a[1]).map(([t, n, ty, src]) => `<tr><td class="sm">${fmtD(at(n))}</td><td><b>${esc(t)}</b><div class="sm mut">${esc(ty)} · ${esc(src)}</div></td></tr>`).join('')}</tbody></table></details>`).join('')}
+     ${hidden.length ? `<div class="sm mut" style="margin-top:10px">${hidden.length} other health issue${hidden.length > 1 ? 's' : ''} kept private by the patient.</div>` : ''}
+     ${p.requests.filter(r => r.status === 'waiting').map(r => `<div class="sm" style="margin-top:10px;color:var(--gold)">Missing: ${esc(r.what)}. Requested ${fmtD(r.t)}, waiting for patient.</div>`).join('')}</div>` : ''}
+   ${p.sent.length ? `<div class="card" style="margin-top:16px"><h2>Sent to the patient</h2>${p.sent.slice().reverse().map(s => `<div class="li sm"><div style="flex:1"><b>${esc(s.title)}</b><div class="mut">${esc(s.issue || '')} · ${esc(ST(s.by).short)}</div></div>${fmtD(s.t)}</div>`).join('')}</div>` : ''}
+   <div class="card" style="margin-top:16px"><h2>Internal notes</h2><div class="sm mut">Only your clinic team sees these. Not shared with the patient.</div>
+    ${p.notes.slice().reverse().map(n => `<div class="li"><div style="flex:1">${esc(n.text)}<div class="sm mut">${esc(ST(n.by).short)}, ${fmtD(n.t)}</div></div></div>`).join('')}
+    <textarea class="i" id="nt" placeholder="Add a note" style="margin-top:8px;min-height:60px"></textarea><button class="btn s sm2" style="margin-top:8px" data-a="note" data-x="${id}">Add note</button></div>
+  </div></div>`;
+}
+
+/* ---------- follow-ups (all staff) ---------- */
+function vFollow() {
+  const m = ME(), mine = f => m.role !== 'clinician' || f.owner === m.id;
+  const T = { overdue: f => f.status === 'open' && f.due < d0(0) && f.type !== 'recall' && f.type !== 'stopped', week: f => f.status === 'open' && f.due >= d0(0) && f.due < d0(7), stopped: f => f.status === 'open' && f.type === 'stopped', recall: f => f.status === 'open' && f.type === 'recall', booked: f => f.status === 'booked' && f.bookedFor && f.bookedFor > d0(-1) };
+  const L = { overdue: 'Overdue', week: 'Due this week', stopped: 'Stopped treatment', recall: 'Recalls', booked: 'Booked' };
+  const list = DB.fus.filter(f => mine(f) && T[S.fuf](f)).sort((a, b) => a.due - b.due), ods = DB.fus.filter(f => mine(f) && T.overdue(f));
+  return `<div class="top"><div><h1>Follow-ups</h1><div class="mut">Patients who should come back, and who still needs a call.</div></div>${ods.length ? `<button class="btn" data-a="remindAll">Send reminders to all overdue (${ods.length})</button>` : ''}</div>
+  <div class="chips">${Object.keys(T).map(k => `<button class="chip ${S.fuf === k ? 'on' : ''}" data-a="fuf" data-x="${k}">${L[k]} · ${DB.fus.filter(f => mine(f) && T[k](f)).length}</button>`).join('')}</div>
+  <div class="card" style="padding:6px 8px"><table><thead><tr><th>Patient and reason</th><th class="hm">Was due</th>${S.fuf === 'booked' ? '<th>Booked for</th><th></th>' : '<th class="hm">Reminder</th><th class="hm">Call status</th><th></th>'}</tr></thead><tbody>
+  ${list.length ? list.map(f => S.fuf === 'booked' ? `<tr><td><b>${esc(PT(f.pid).name)}</b><div class="sm mut">${esc(f.why)}</div></td><td class="hm">${fmtD(f.due)}</td><td>${fmtD(f.bookedFor)}, ${fmtT(f.bookedFor)}</td><td></td></tr>` : callRow(f)).join('') : '<tr><td class="mut" colspan="5" style="padding:22px">Nothing here.</td></tr>'}</tbody></table></div>
+  <div class="card" style="margin-top:16px"><div class="row sb"><h2>Smart follow-up rules</h2>${m.role === 'owner' ? '<button class="btn s sm2" data-a="newRule">+ New rule</button>' : '<span class="sm mut">Set by the owner</span>'}</div><div class="sm mut">When a visit matches a rule, the follow-up is created automatically.</div>
+   ${DB.rules.map(r => `<div class="li"><div style="flex:1"><b>${esc(r.name)}</b><div class="sm mut">${esc(r.desc)}</div></div>${m.role === 'owner' ? `<button class="chip ${r.on ? 'on' : ''}" data-a="rule" data-x="${r.id}">${r.on ? 'On' : 'Off'}</button>` : `<span class="pill ${r.on ? 'p-t' : 'p-n'}">${r.on ? 'On' : 'Off'}</span>`}</div>`).join('')}</div>
+  <div class="note">Reminders go out in the patient's own language (English, French or Arabic).</div>`;
+}
+
+/* ---------- reception ---------- */
+function vCalls() {
+  const m = ME(), list = openF().filter(f => f.type !== 'recall' && f.due < d0(7)).sort((a, b) => a.due - b.due);
+  const doneToday = DB.fus.filter(f => f.calls.some(c => c.t >= d0(0) && c.by === m.id)).length, tot = list.length + DB.fus.filter(f => f.status === 'booked' && f.calls.some(c => c.t >= d0(0) && c.by === m.id)).length;
+  return `<div class="top"><div><span class="rolepill">Receptionist view</span><h1 style="margin-top:6px">Good morning, ${esc(m.short)}</h1><div class="mut">Your job today: bring patients back. Medical records stay with clinicians.</div></div>
+   <div class="card" style="min-width:220px"><div class="k">Today's progress</div><div class="num" style="font-size:24px;font-weight:700">${doneToday} of ${Math.max(tot, doneToday)} done</div></div></div>
+  <div class="g2" style="margin-top:0"><div class="card"><h2>Call list</h2>${list.map(f => { const p = PT(f.pid), lr = f.reminders.at(-1);
+    return `<div class="li" style="align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>${esc(p.name)}</b> ${linked(p) ? '<span class="pill p-t">Passport</span>' : '<span class="pill p-n">No Passport yet</span>'}<div class="sm">${esc(p.phone)} · prefers ${esc(p.lang)} · ${esc(p.prefTime.toLowerCase())}</div>
+      <div class="sm mut">${esc(f.why)} · ${f.due < d0(0) ? `<b style="color:var(--coral)">${daysLate(f.due)} day${daysLate(f.due) === 1 ? '' : 's'} overdue</b>` : 'due ' + fmtD(f.due)} · ${lr ? `reminder sent ${fmtD(lr.t)}` : 'no reminder yet'}${f.calls.length ? ' · last call: ' + esc(f.calls.at(-1).out) : ''}</div></div>
+      <div class="row"><button class="btn w sm2" data-a="dial" data-x="${f.id}">Call</button><button class="btn s sm2" data-a="remind" data-x="${f.id}">${linked(p) ? 'WhatsApp' : p.lang === 'French' ? 'Email (FR)' : 'SMS'}</button>${linked(p) || p.invited ? '' : `<button class="btn s sm2" data-a="invite" data-x="${p.id}">Invite to Passport</button>`}<button class="btn sm2" data-a="booked" data-x="${f.id}">Booked ✓</button><button class="btn c sm2" data-a="noAns" data-x="${f.id}">No answer</button></div></div>`; }).join('') || '<div class="mut">Everyone is booked. 🎉</div>'}</div>
+  <div class="card"><h2>What reception can see</h2><ul style="padding-inline-start:18px;margin:6px 0 14px"><li>Name, phone, preferred language and time</li><li>Why the follow-up is due, in plain words</li><li>Reminder history and call status</li><li>Whether the patient has a Passport</li></ul>
+   <h2>Hidden from reception</h2><ul style="padding-inline-start:18px;margin:6px 0"><li>Shared Passport documents and scans</li><li>AI pre-visit summaries</li><li>Clinicians' internal notes</li><li>Overview and clinic settings</li></ul></div></div>`;
+}
+function vContacts() {
+  const q = S.q.toLowerCase(), list = DB.patients.filter(p => !q || p.name.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name));
+  return `<div class="top"><div><h1>Patient contacts</h1><div class="mut">Contact details only. Medical records are hidden from reception.</div></div></div><input class="i" id="pq" value="${esc(S.q)}" placeholder="Search by name" style="max-width:360px;margin-bottom:12px">
+  <div class="card" style="padding:6px 8px"><table><thead><tr><th>Patient</th><th>Phone</th><th class="hm">Language</th><th class="hm">Best time</th><th>Passport</th></tr></thead><tbody>
+  ${list.map(p => `<tr class="ck" data-a="pat" data-x="${p.id}"><td><b>${esc(p.name)}</b></td><td>${esc(p.phone)}</td><td class="hm">${esc(p.lang)}</td><td class="hm">${esc(p.prefTime)}</td><td>${linked(p) ? '<span class="pill p-t">Yes</span>' : p.invited ? '<span class="pill p-g">Invited</span>' : '<span class="pill p-n">No</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function vContact(id) {
+  const p = PT(id), f = DB.fus.filter(x => x.pid === id && x.status === 'open');
+  return `<button class="btn w sm2" data-a="back">← Back</button><div class="card" style="margin-top:14px;max-width:640px"><h1>${esc(p.name)}</h1><div class="mut" style="margin-top:4px">${esc(p.phone)} · prefers ${esc(p.lang)} · ${esc(p.prefTime.toLowerCase())}</div>
+   <div class="row" style="margin-top:8px">${linked(p) ? '<span class="pill p-t">Has a Passport</span>' : '<span class="pill p-n">No Passport yet</span>'}</div>
+   <h3 style="margin-top:16px">Open follow-ups</h3>${f.map(x => `<div class="li"><div style="flex:1">${esc(x.why)}<div class="sm mut">${x.due < d0(0) ? daysLate(x.due) + ' days overdue' : 'due ' + fmtD(x.due)}</div></div><button class="btn sm2" data-a="booked" data-x="${x.id}">Booked</button></div>`).join('') || '<div class="mut">None.</div>'}
+   <div class="sm mut" style="margin-top:16px">🔒 Medical records, Passport documents and clinicians' notes are not visible to reception.</div></div>`;
+}
+
+/* ---------- owner ---------- */
+/* ================= daily activity (fictional, generated the same way every time) ================= */
+const dk = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const mk = t => dk(t).slice(0, 7);
+const keyT = k => new Date(k + 'T00:00:00').getTime();
+const monthLabel = k => new Date(k + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const monthShort = k => new Date(k + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'short' });
+const addMonth = (k, n) => { const d = new Date(k + '-01T00:00:00'); d.setMonth(d.getMonth() + n); return mk(d.getTime()); };
+const TODAYK = dk(Date.now()), dayProgress = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return Math.min(1, Math.max(0, (h - 9) / 11)); };
+const CLIN = [], RECEP = [];
+let ACT = null;
+function genActivity() {
+  let sd = 90210; const r = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+  const start = new Date(NOW); start.setMonth(start.getMonth() - 6, 1); start.setHours(0, 0, 0, 0);
+  const end = d0(31), days = [];
+  for (let t = start.getTime(); t <= end; t = new Date(new Date(t).setDate(new Date(t).getDate() + 1)).getTime()) days.push(dk(t));
+  const m0 = mk(Date.now()), leave = {}; const addLeave = (id, mo, from, n, why) => { for (let i = 0; i < n; i++) { const k = addMonth(m0, mo) + '-' + String(from + i).padStart(2, '0'); (leave[id] = leave[id] || {})[k] = why; } };
+  addLeave('s2', -2, 13, 7, 'Annual leave'); addLeave('s3', -1, 10, 4, 'Conference'); addLeave('s7', 0, 2, 2, 'Sick leave'); addLeave('s4', -1, 20, 5, 'Annual leave'); addLeave('s5', 0, 18, 3, 'Annual leave');
+  (leave.s6 = leave.s6 || {})[TODAYK] = 'Annual leave'; leave.s6[dk(d0(1))] = 'Annual leave'; leave.s6[dk(d0(-1))] = 'Sick leave';
+  const dayOff = { s2: [4, 5], s3: [5, 6], s7: [1, 5], s4: [5, 6], s5: [1, 2], s6: [3, 4] }; // two days off a week each; clinic open every day
+  const startAt = { s7: addMonth(m0, -4) + '-01' };
+  const REASONS = [['Lower back', .27], ['Knee', .21], ['Shoulder', .17], ['Neck', .14], ['Sports injury', .12], ['Ankle', .09]];
+  const C = {}, R = {};
+  days.forEach(k => {
+    const t = keyT(k), wd = new Date(t).getDay(), future = k > TODAYK, isToday = k === TODAYK, ahead = Math.round((t - d0(0)) / DAY), mIdx = Math.round((t - start.getTime()) / (30.4 * DAY));
+    CLIN.forEach(id => {
+      const off = (leave[id] && leave[id][k]) || (dayOff[id].includes(wd) ? 'Day off' : (startAt[id] && k < startAt[id] ? 'Not started yet' : null));
+      const rec = { off, booked: 0, done: 0, noshow: 0, cancel: 0, newp: 0, reasons: {} };
+      if (!off) {
+        const cap = id === 's3' ? 12 : 9, trend = id === 's2' ? 1 + mIdx * .03 : id === 's7' ? .7 + Math.min(mIdx, 6) * .05 : 1;
+        let b = Math.round(Math.min(cap, cap * (.72 + r() * .28) * trend));
+        if (future) b = Math.round(b * Math.max(.15, .9 - ahead * .045));
+        rec.booked = b;
+        for (let i = 0; i < b; i++) { let x = r(), rs = REASONS[0][0]; for (const [n, w] of REASONS) { if (x < w) { rs = n; break; } x -= w; } rec.reasons[rs] = (rec.reasons[rs] || 0) + 1; if (r() < (id === 's3' ? .28 : .16)) rec.newp++; }
+        if (!future) { const st = isToday ? dayProgress() : 1; for (let i = 0; i < Math.round(b * st); i++) { const x = r(); if (x < (id === 's7' ? .08 : .05)) rec.noshow++; else if (x < .1) rec.cancel++; else rec.done++; } }
+      }
+      (C[id] = C[id] || {})[k] = rec;
+    });
+    RECEP.forEach(id => {
+      const off = (leave[id] && leave[id][k]) || (dayOff[id].includes(wd) ? 'Day off' : null), sc = future ? 0 : isToday ? dayProgress() : 1;
+      const shift = id === 's5' ? '12:00–20:00' : '08:00–16:00';
+      (R[id] = R[id] || {})[k] = off ? { off } : { off: null, shift, calls: Math.round((6 + r() * 9) * sc), reminders: Math.round((5 + r() * 8) * sc), booked: Math.round((1 + r() * 3.5) * sc), invites: Math.round(r() * 2.4 * sc) };
+    });
+  });
+  return { days, C, R, start: dk(start.getTime()) };
+}
+const live = (id, k) => { const inDay = t => dk(t) === k; let calls = 0, reminders = 0, booked = 0;
+  DB.fus.forEach(f => { f.calls.forEach(c => { if (c.by === id && inDay(c.t) && c.t > NOW.getTime() - DAY) { calls++; if (c.out === 'Booked') booked++; } }); });
+  DB.audit.forEach(a => { if (a.who === id && inDay(a.t) && /reminder/.test(a.what) && a.t > NOW.getTime() - DAY) reminders++; }); return { calls, reminders, booked }; };
+function sumC(id, keys) { const o = { booked: 0, done: 0, noshow: 0, cancel: 0, newp: 0, worked: 0, offDays: {}, reasons: {} };
+  keys.forEach(k => { const x = (ACT.C[id] || {})[k]; if (!x) return; if (x.off) { if (x.off !== 'Clinic closed' && x.off !== 'Day off' && x.off !== 'Not started yet') o.offDays[x.off] = (o.offDays[x.off] || 0) + 1; return; } o.worked++; ['booked', 'done', 'noshow', 'cancel', 'newp'].forEach(f => o[f] += x[f]); for (const r in x.reasons) o.reasons[r] = (o.reasons[r] || 0) + x.reasons[r]; }); return o; }
+function sumR(id, keys) { const o = { calls: 0, reminders: 0, booked: 0, invites: 0, worked: 0, offDays: {} };
+  keys.forEach(k => { const x = (ACT.R[id] || {})[k]; if (!x) return; if (x.off) { if (x.off !== 'Clinic closed' && x.off !== 'Day off') o.offDays[x.off] = (o.offDays[x.off] || 0) + 1; return; } o.worked++; ['calls', 'reminders', 'booked', 'invites'].forEach(f => o[f] += x[f]); if (k === TODAYK) { const l = live(id, k); o.calls += l.calls; o.reminders += l.reminders; o.booked += l.booked; } }); return o; }
+const keysOfMonth = m => ACT.days.filter(k => k.startsWith(m) && k <= TODAYK);
+const sameDaysPrev = m => { const n = keysOfMonth(m).length; return keysOfMonth(addMonth(m, -1)).slice(0, n); };
+const prevKeys = m => m === mk(Date.now()) ? sameDaysPrev(m) : keysOfMonth(addMonth(m, -1));
+const keysFor = () => S.ov.mode === 'day' ? [S.ov.date] : keysOfMonth(S.ov.month);
+const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null;
+const offTxt = o => Object.entries(o).map(([k, n]) => `${n} day${n > 1 ? 's' : ''} ${k.toLowerCase()}`).join(', ');
+function why(id, m) {
+  const a = sumC(id, keysOfMonth(m)), b = sumC(id, prevKeys(m)), out = [], ch = pct(a.done, b.done);
+  if (!b.done) return { ch: null, lines: ['No sessions the month before.'] };
+  if (a.worked !== b.worked) out.push(`worked ${a.worked} days vs ${b.worked}${Object.keys(a.offDays).length ? ' (' + offTxt(a.offDays) + ')' : Object.keys(b.offDays).length ? ' (last month: ' + offTxt(b.offDays) + ')' : ''}`);
+  const spd = a.worked ? a.done / a.worked : 0, spdb = b.worked ? b.done / b.worked : 0; if (Math.abs(spd - spdb) >= .4) out.push(`${spd.toFixed(1)} sessions a day vs ${spdb.toFixed(1)}`);
+  if (a.newp !== b.newp) out.push(`${a.newp} new patients vs ${b.newp}`);
+  const ma = a.noshow + a.cancel, mb = b.noshow + b.cancel; if (Math.abs(ma - mb) >= 2) out.push(`${ma} no-shows and cancellations vs ${mb}`);
+  if (m === mk(Date.now())) out.unshift(`compared with the first ${keysOfMonth(m).length} days of last month`);
+  return { ch, lines: out.length ? out : ['about the same as last month'] };
+}
+
+/* ================= owner overview ================= */
+function vOverview() {
+  if (!ACT) ACT = genActivity();
+  S.ov = S.ov || { mode: 'day', date: TODAYK, month: mk(Date.now()) };
+  const o = S.ov, keys = keysFor(), future = o.mode === 'day' && o.date > TODAYK, isToday = o.mode === 'day' && o.date === TODAYK;
+  const label = o.mode === 'day' ? (isToday ? 'Today' : o.date === dk(d0(-1)) ? 'Yesterday' : o.date === dk(d0(1)) ? 'Tomorrow' : '') + ' ' + new Date(keyT(o.date)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : monthLabel(o.month) + (o.month === mk(Date.now()) ? ' (so far)' : '');
+  const C = CLIN.map(id => ({ s: ST(id), x: sumC(id, keys), today: o.mode === 'day' ? (ACT.C[id] || {})[o.date] : null }));
+  const R = RECEP.map(id => ({ s: ST(id), x: sumR(id, keys), today: o.mode === 'day' ? (ACT.R[id] || {})[o.date] : null }));
+  const T = C.reduce((a, c) => { ['booked', 'done', 'noshow', 'cancel', 'newp'].forEach(f => a[f] += c.x[f]); return a; }, { booked: 0, done: 0, noshow: 0, cancel: 0, newp: 0 });
+  const recT = R.reduce((a, c) => { ['calls', 'reminders', 'booked', 'invites'].forEach(f => a[f] += c.x[f]); return a; }, { calls: 0, reminders: 0, booked: 0, invites: 0 });
+  const t0 = keyT(keys[0] || o.date), t1 = keyT(keys.at(-1) || o.date) + DAY, linkedN = DB.patients.filter(p => p.share && p.share.since >= t0 && p.share.since < t1).length;
+  const reasons = {}; C.forEach(c => { for (const r in c.x.reasons) reasons[r] = (reasons[r] || 0) + c.x.reasons[r]; }); const rs = Object.entries(reasons).sort((a, b) => b[1] - a[1]), rsT = rs.reduce((a, b) => a + b[1], 0) || 1;
+  const wC = C.filter(c => c.today && !c.today.off).length, wR = R.filter(c => c.today && !c.today.off).length;
+  const ctrl = `<div class="card" style="padding:12px 14px"><div class="row sb"><div class="seg2">${[['day', 'Day'], ['month', 'Month']].map(([k, l]) => `<button class="chip ${o.mode === k ? 'on' : ''}" data-a="ovMode" data-x="${k}">${l}</button>`).join('')}</div>
+    ${o.mode === 'day' ? `<div class="row">${[[-1, 'Yesterday'], [0, 'Today'], [1, 'Tomorrow']].map(([n, l]) => `<button class="chip ${o.date === dk(d0(n)) ? 'on' : ''}" data-a="ovDay" data-x="${dk(d0(n))}">${l}</button>`).join('')}<label class="sm mut" for="ovd">Any date</label><input class="i" type="date" id="ovd" value="${o.date}" min="${ACT.start}" max="${ACT.days.at(-1)}" style="width:170px;padding:8px 10px"></div>`
+    : `<div class="row"><button class="btn w sm2" data-a="ovMonth" data-x="${addMonth(o.month, -1)}" aria-label="Previous month">‹</button><b style="min-width:140px;text-align:center">${monthLabel(o.month)}</b><button class="btn w sm2" data-a="ovMonth" data-x="${addMonth(o.month, 1)}" ${o.month >= mk(Date.now()) ? 'disabled' : ''} aria-label="Next month">›</button><input class="i" type="month" id="ovm" value="${o.month}" min="${ACT.start.slice(0, 7)}" max="${mk(Date.now())}" style="width:170px;padding:8px 10px"></div>`}</div></div>`;
+  const kpi = (n, l, col) => `<div class="card kpi"><div class="num" ${col ? `style="color:${col}"` : ''}>${n}</div><div class="l">${l}</div></div>`;
+  const kpis = future ? kpi(T.booked, 'sessions booked') + kpi(T.newp, 'new patients booked') + kpi(`${wC} of ${CLIN.length}`, 'clinicians working') + kpi(`${wR} of ${RECEP.length}`, 'receptionists working')
+    : kpi(T.done, isToday ? `sessions done so far (${T.booked} booked today)` : 'sessions done') + kpi(T.noshow + T.cancel, `no-shows and cancellations (${T.noshow} no-shows)`, 'var(--coral)') + kpi(T.newp, 'new patients') + kpi(recT.booked, `follow-ups booked by reception · ${linkedN} new Passport link${linkedN === 1 ? '' : 's'}`);
+  const clinDay = () => `<table><thead><tr><th>Clinician</th><th>Status</th><th class="r">Booked</th><th class="r">${future ? 'New' : 'Done'}</th>${future ? '' : '<th class="r">No-show / cancelled</th>'}<th class="r hm">New patients</th></tr></thead><tbody>
+    ${C.map(c => `<tr><td><b>${esc(c.s.name)}</b><div class="sm mut">${esc(c.s.title)}</div></td><td>${c.today.off ? `<span class="pill p-n">${esc(c.today.off)}</span>` : '<span class="pill p-t">Working</span>'}</td><td class="r">${c.x.booked}</td><td class="r">${future ? c.x.newp : c.x.done}</td>${future ? '' : `<td class="r">${c.x.noshow} / ${c.x.cancel}</td>`}<td class="r hm">${c.x.newp}</td></tr>`).join('')}</tbody></table>`;
+  const clinMonth = `<table><thead><tr><th>Clinician</th><th class="r">Sessions</th><th class="r">vs ${monthShort(addMonth(o.month, -1))}</th><th class="r hm">Days worked</th><th class="r hm">New patients</th><th>Why</th></tr></thead><tbody>
+    ${C.map(c => { const w = why(c.s.id, o.month); return `<tr><td><b>${esc(c.s.name)}</b><div class="sm mut">${esc(c.s.title)}</div></td><td class="r"><b>${c.x.done}</b></td><td class="r">${w.ch == null ? '—' : `<span class="pill ${w.ch < 0 ? 'p-c' : 'p-t'}">${w.ch > 0 ? '+' : ''}${w.ch}%</span>`}</td><td class="r hm">${c.x.worked}</td><td class="r hm">${c.x.newp}</td><td class="sm">${w.lines.map(esc).join('; ')}</td></tr>`; }).join('')}</tbody></table>`;
+  const recDay = () => R.map(c => { const x = c.today, l = o.date === TODAYK ? DB.audit.filter(a => a.who === c.s.id && a.t >= d0(0)).slice(0, 3) : [];
+    return `<div class="li" style="align-items:flex-start"><div style="flex:1"><b>${esc(c.s.name)}</b> ${x.off ? `<span class="pill p-n">${esc(x.off)}</span>` : `<span class="pill p-t">Working · ${x.shift}</span>`}
+      ${x.off || future ? '' : `<div class="sm" style="margin-top:4px">${c.x.calls} calls · ${c.x.reminders} reminders · ${c.x.booked} booked · ${c.x.invites} Passport invites</div>`}${l.map(a => `<div class="sm mut">${fmtT(a.t)} · ${esc(a.what)}</div>`).join('')}</div></div>`; }).join('');
+  const recMonth = `<table><thead><tr><th>Receptionist</th><th class="r">Days worked</th><th class="hm">Off</th><th class="r">Calls</th><th class="r">Booked</th><th class="r hm">Reminders</th></tr></thead><tbody>${R.map(c => `<tr><td><b>${esc(c.s.name)}</b></td><td class="r">${c.x.worked}</td><td class="sm hm">${offTxt(c.x.offDays) || '—'}</td><td class="r">${c.x.calls}</td><td class="r">${c.x.booked}</td><td class="r hm">${c.x.reminders}</td></tr>`).join('')}</tbody></table>`;
+  return `<div class="top"><div><h1>Overview</h1><div class="mut">${esc(label.trim())} · no money figures</div></div></div>${ctrl}
+  <div class="kpis" style="margin-top:14px">${kpis}</div>
+  <div class="card" style="margin-top:16px"><div class="row sb"><h2>Ask about your numbers</h2><span class="sm mut" id="aiMode">AI assistant</span></div>
+   <form data-form="ask" class="row"><input class="i" id="askq" placeholder="e.g. Why did Rania do fewer sessions in ${monthShort(addMonth(mk(Date.now()), -2))}?" style="flex:1;min-width:220px"><button class="btn">Ask</button></form>
+   <div class="chips" style="margin:10px 0 0">${[`How many sessions did each clinician do this month?`, `Why did Rania do fewer sessions in ${monthLabel(addMonth(mk(Date.now()), -2)).split(' ')[0]}?`, `Who had the most no-shows last month?`, `Which receptionists are off tomorrow?`].map(q => `<button class="chip" data-a="askChip" data-x="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+   <div id="aiOut" style="margin-top:12px">${S.aiA ? `<div class="ai"><div class="sm mut" style="margin-bottom:4px">${esc(S.aiQ)}</div><div style="white-space:pre-wrap">${esc(S.aiA)}</div><div class="sm mut" style="margin-top:6px">${esc(S.aiSrc)}</div></div>` : ''}</div></div>
+  <div class="card" style="margin-top:16px;padding:12px 8px"><div class="row sb" style="padding:0 10px"><h2>Clinicians</h2><span class="sm mut">${o.mode === 'day' ? `${wC} of ${CLIN.length} working` : 'sessions done, compared with the month before'}</span></div>${o.mode === 'day' ? clinDay() : clinMonth}</div>
+  <div class="g2e"><div class="card"><div class="row sb"><h2>Reception</h2><span class="sm mut">${o.mode === 'day' ? `${wR} working · ${RECEP.length - wR} off` : monthLabel(o.month)}</span></div>${o.mode === 'day' ? recDay() : recMonth}</div>
+   <div class="card"><h2>Reasons for visits</h2><div class="sm mut">${o.mode === 'day' ? 'Booked sessions on this day' : 'Booked sessions this month'}</div>${rs.map(([k, n]) => `<div class="hb"><span>${esc(k)}</span><div class="bar"><i style="width:${n / rsT * 100}%"></i></div><span class="v">${Math.round(n / rsT * 100)}%</span></div>`).join('') || '<div class="mut">No sessions.</div>'}</div></div>`;
+}
+
+/* ---------- number assistant ---------- */
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+function aiData() { if (!ACT) ACT = genActivity(); const ms = []; for (let i = 6; i >= 0; i--) ms.push(addMonth(mk(Date.now()), -i));
+  return { clinic: DB.clinic.name, today: TODAYK, note: 'Current month is not finished. Tomorrow and later = booked only.',
+    clinicians: CLIN.map(id => ({ name: ST(id).name, title: ST(id).title, months: Object.fromEntries(ms.map(m => [m, sumC(id, keysOfMonth(m))])), yesterday: (ACT.C[id] || {})[dk(d0(-1))], today: (ACT.C[id] || {})[TODAYK], tomorrow: (ACT.C[id] || {})[dk(d0(1))] })),
+    receptionists: RECEP.map(id => ({ name: ST(id).name, months: Object.fromEntries(ms.map(m => [m, sumR(id, keysOfMonth(m))])), yesterday: (ACT.R[id] || {})[dk(d0(-1))], today: Object.assign({}, (ACT.R[id] || {})[TODAYK], (ACT.R[id] || {})[TODAYK].off ? {} : sumR(id, [TODAYK])), tomorrow: (ACT.R[id] || {})[dk(d0(1))] })),
+    followups: { returnRate30d: retRate(30) + '%', overdueNow: overdue().length } }; }
+function localAnswer(q) {
+  if (!ACT) ACT = genActivity(); const s = q.toLowerCase(), cur = mk(Date.now());
+  const ppl = DB.staff.filter(x => CLIN.includes(x.id) || RECEP.includes(x.id)).filter(x => s.includes(x.short.toLowerCase().replace('dr. ', '')) || s.includes(x.name.split(' ').at(-1).toLowerCase()));
+  let month = s.includes('last month') ? addMonth(cur, -1) : cur; MONTHS.forEach((m, i) => { if (s.includes(m) || s.includes(m.slice(0, 3) + ' ')) { let k = new Date(NOW.getFullYear(), i, 1); if (mk(k.getTime()) > cur) k.setFullYear(k.getFullYear() - 1); month = mk(k.getTime()); } });
+  const day = s.includes('tomorrow') ? dk(d0(1)) : s.includes('yesterday') ? dk(d0(-1)) : s.includes('today') ? TODAYK : null;
+  const mName = monthLabel(month) + (month === cur ? ' so far' : '');
+  if (/off|leave|working|work today|absent|sick/.test(s) && day) { const who = (/recep/.test(s) ? RECEP : /clinic|doctor|physio/.test(s) ? CLIN : CLIN.concat(RECEP)); const off = who.filter(id => (ACT.C[id] || ACT.R[id])[day].off), on = who.filter(id => !(ACT.C[id] || ACT.R[id])[day].off);
+    return `${day === TODAYK ? 'Today' : day === dk(d0(1)) ? 'Tomorrow' : 'Yesterday'}: ${on.length} working (${on.map(id => ST(id).short).join(', ') || 'nobody'}), ${off.length} off${off.length ? ' (' + off.map(id => `${ST(id).short}: ${(ACT.C[id] || ACT.R[id])[day].off.toLowerCase()}`).join(', ') + ')' : ''}.`; }
+  if (/why|less|fewer|more|drop|increase|decrease|compare|vs/.test(s) && ppl.some(p => CLIN.includes(p.id))) return ppl.filter(p => CLIN.includes(p.id)).map(p => { const w = why(p.id, month), a = sumC(p.id, keysOfMonth(month)), b = sumC(p.id, prevKeys(month));
+    return `${p.name}: ${a.done} sessions in ${mName} vs ${b.done} in ${monthLabel(addMonth(month, -1))}${w.ch != null ? ` (${w.ch > 0 ? '+' : ''}${w.ch}%)` : ''}. Main reasons: ${w.lines.join('; ')}.`; }).join('\n');
+  if (/most|least|top|best|highest|lowest/.test(s)) { const f = /no.?show|cancel|missed/.test(s) ? ['noshow+cancel', x => x.noshow + x.cancel] : /new/.test(s) ? ['new patients', x => x.newp] : ['sessions', x => x.done];
+    const list = CLIN.map(id => ({ n: ST(id).name, v: f[1](sumC(id, day ? [day] : keysOfMonth(month))) })).sort((a, b) => /least|lowest/.test(s) ? a.v - b.v : b.v - a.v);
+    return `${day ? 'On that day' : mName}, ranked by ${f[0].replace('noshow+cancel', 'no-shows and cancellations')}: ` + list.map(x => `${x.n} ${x.v}`).join(', ') + '.'; }
+  if (/call|remind|book|recep/.test(s) && !/session/.test(s)) { const who = ppl.filter(p => RECEP.includes(p.id)).map(p => p.id); const ids = who.length ? who : RECEP;
+    return ids.map(id => { const x = sumR(id, day ? [day] : keysOfMonth(month)); if (day && (ACT.R[id] || {})[day].off) return `${ST(id).name}: off (${(ACT.R[id] || {})[day].off.toLowerCase()})`; return `${ST(id).name}: ${x.calls} calls, ${x.reminders} reminders, ${x.booked} booked, ${x.worked} day${x.worked === 1 ? '' : 's'} worked`; }).join('\n') + `\n(${day ? (day === TODAYK ? 'today so far' : day) : mName})`; }
+  const ids = ppl.filter(p => CLIN.includes(p.id)).map(p => p.id); const use = ids.length ? ids : CLIN;
+  return use.map(id => { const x = sumC(id, day ? [day] : keysOfMonth(month)); if (day && (ACT.C[id] || {})[day].off) return `${ST(id).name}: off (${(ACT.C[id] || {})[day].off.toLowerCase()})`; return `${ST(id).name}: ${day && day > TODAYK ? x.booked + ' booked' : x.done + ' sessions done'}, ${x.newp} new patients, ${x.noshow} no-show${x.noshow === 1 ? '' : 's'}, ${x.cancel} cancellation${x.cancel === 1 ? '' : 's'}, ${x.worked} day${x.worked === 1 ? '' : 's'} worked`; }).join('\n') + `\n(${day ? (day === TODAYK ? 'today so far' : day) : mName})`;
+}
+async function ask(q) {
+  S.aiQ = q; S.aiA = 'Thinking…'; S.aiSrc = ''; render();
+  try { const ctl = new AbortController(); setTimeout(() => ctl.abort(), 25000);
+    const r = await fetch('/api/clinic-ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q, data: aiData() }), signal: ctl.signal });
+    const j = await r.json(); if (!r.ok || !j.text) throw new Error(j.error || 'no answer'); S.aiA = j.text.trim(); S.aiSrc = 'AI answer, from your clinic\'s numbers only.';
+  } catch (e) {
+    try { const sm = window.claude && window.claude.use ? await window.claude.use('sample') : null; if (!sm) throw 0;
+      const rules = 'You answer a clinic owner\'s questions about their clinic\'s activity numbers. Use ONLY the JSON data given; never invent numbers, names or dates. If the data does not contain the answer, say so in one sentence. Be short: lead with the number, then one or two lines. When asked why a number changed, compare with the previous month and point to days worked, days off or leave, sessions per day, new patients, no-shows and cancellations. The current month is not finished; say "so far". No money or revenue figures. No medical advice. Plain text, no markdown.';
+      const r2 = await sm(rules + '\n\nDATA:\n' + JSON.stringify(aiData()) + '\n\nQUESTION: ' + q, { modelTier: 'default', cache: false });
+      if (!r2 || !r2.text) throw 0; S.aiA = r2.text.trim(); S.aiSrc = 'AI answer, from your clinic\'s numbers only.';
+    } catch (e2) { S.aiA = localAnswer(q); S.aiSrc = 'Answered from the dashboard numbers.'; } }
+  render();
+}
+
+/* ================= trends (owner) ================= */
+function whyKeys(id, kA, kB) {
+  const a = sumC(id, kA), b = sumC(id, kB), out = [], ch = pct(a.done, b.done);
+  if (!b.done && !b.worked) return { a, b, ch: null, lines: ['nothing to compare with'] };
+  if (a.worked !== b.worked) out.push(`worked ${a.worked} day${a.worked === 1 ? '' : 's'} vs ${b.worked}${Object.keys(a.offDays).length ? ' (' + offTxt(a.offDays) + ')' : Object.keys(b.offDays).length ? ' (before: ' + offTxt(b.offDays) + ')' : ''}`);
+  const s1 = a.worked ? a.done / a.worked : 0, s2 = b.worked ? b.done / b.worked : 0; if (Math.abs(s1 - s2) >= .4) out.push(`${s1.toFixed(1)} sessions a day vs ${s2.toFixed(1)}`);
+  if (a.newp !== b.newp) out.push(`${a.newp} new patients vs ${b.newp}`);
+  const m1 = a.noshow + a.cancel, m2 = b.noshow + b.cancel; if (Math.abs(m1 - m2) >= 2) out.push(`${m1} no-shows and cancellations vs ${m2}`);
+  return { a, b, ch, lines: out.length ? out : ['about the same'] };
+}
+function periods(g) {
+  const out = [], last = TODAYK;
+  if (g === 'day') { for (let i = 13; i >= 0; i--) { const k = dk(d0(-i)); out.push({ label: new Date(keyT(k)).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' }), full: new Date(keyT(k)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), keys: [k], partial: k === last }); } }
+  else if (g === 'week') { const mon = new Date(d0(0)); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    for (let i = 11; i >= 0; i--) { const s = new Date(mon); s.setDate(s.getDate() - 7 * i); const keys = []; for (let j = 0; j < 7; j++) { const d = new Date(s); d.setDate(d.getDate() + j); const k = dk(d.getTime()); if (k <= last && k >= ACT.start) keys.push(k); }
+      if (keys.length) out.push({ label: 'Wk ' + s.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), full: 'Week of ' + s.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }), keys, partial: i === 0 }); } }
+  else { let m = ACT.start.slice(0, 7); const cur = mk(Date.now()); while (m <= cur) { out.push({ label: monthShort(m), full: monthLabel(m), keys: keysOfMonth(m), partial: m === cur }); m = addMonth(m, 1); } }
+  return out;
+}
+const CM = { done: ['Sessions done', x => x.done], newp: ['New patients', x => x.newp], miss: ['No-shows and cancellations', x => x.noshow + x.cancel], worked: ['Days worked', x => x.worked] };
+const RM = { calls: ['Calls', x => x.calls], booked: ['Follow-ups booked', x => x.booked], reminders: ['Reminders sent', x => x.reminders], invites: ['Passport invites', x => x.invites], worked: ['Days worked', x => x.worked] };
+function vTrends() {
+  if (!ACT) ACT = genActivity();
+  S.tr = S.tr || { g: 'month', cm: 'done', rm: 'calls', a: null, b: null };
+  const t = S.tr, P = periods(t.g), n = P.length, A = t.a != null && t.a < n ? t.a : n - 1, B = t.b != null && t.b < n ? t.b : n - 2;
+  const gName = { day: 'day', week: 'week', month: 'month' }[t.g];
+  const fairB = (pa, pb) => pa.partial && pb.keys.length > pa.keys.length && t.g !== 'day' ? pb.keys.slice(0, pa.keys.length) : pb.keys;
+  const cell = (v, prev, partial, prevFair) => { const base = prevFair != null ? prevFair : prev; if (base == null) return `<td class="r" style="white-space:nowrap"><b>${v}</b><div class="sm mut">—</div></td>`;
+    const d = v - base, small = base < 5, p = small ? null : pct(v, base), txt = d === 0 ? (small ? 'same' : '0%') : small ? (d > 0 ? '+' : '−') + Math.abs(d) : (p > 0 ? '+' : '') + p + '%';
+    return `<td class="r" style="white-space:nowrap"><b>${v}</b><div class="sm" style="color:${d < 0 ? 'var(--coral)' : d > 0 ? 'var(--teal)' : 'var(--mut)'}">${txt}</div></td>`; };
+  const tableFor = (ids, sum, metric, totalLabel) => {
+    const rows = ids.map(id => ({ s: ST(id), v: P.map(p => metric(sum(id, p.keys))), f: P.map((p, i) => i && p.partial ? metric(sum(id, fairB(p, P[i - 1]))) : null) }));
+    const tot = { s: { short: totalLabel }, v: P.map((_, i) => rows.reduce((a, r) => a + r.v[i], 0)), f: P.map((p, i) => i && p.partial ? rows.reduce((a, r) => a + (r.f[i] != null ? r.f[i] : 0), 0) : null) };
+    const line = (r, bold) => `<tr><td style="white-space:nowrap">${bold ? '<b>' + esc(r.s.short) + '</b>' : esc(r.s.short)}</td>${r.v.map((v, i) => cell(v, i ? r.v[i - 1] : null, P[i].partial, r.f[i])).join('')}</tr>`;
+    return `<div class="scroll" style="overflow-x:auto"><table style="min-width:${Math.max(560, P.length * 74 + 140)}px"><thead><tr><th></th>${P.map(p => `<th class="r" style="white-space:nowrap">${esc(p.label)}${p.partial ? '*' : ''}</th>`).join('')}</tr></thead><tbody>${rows.map(r => line(r, true)).join('')}${line(tot, true).replace('<tr>', '<tr style="background:var(--teal2)">')}</tbody></table></div>`;
+  };
+  const pa = P[A], pb = P[B], kB = fairB(pa, pb);
+  const cmp = CLIN.map(id => ({ s: ST(id), w: whyKeys(id, pa.keys, kB) }));
+  const rcmp = RECEP.map(id => ({ s: ST(id), a: sumR(id, pa.keys), b: sumR(id, kB) }));
+  const opt = (sel) => P.map((p, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(p.full)}${p.partial ? ' (so far)' : ''}</option>`).join('');
+  return `<div class="top"><div><h1>Trends</h1><div class="mut">All the numbers in one place: clinicians and reception, ${t.g === 'day' ? 'day by day (last 14 days)' : t.g === 'week' ? 'week by week (last 12 weeks)' : 'month by month'}.</div></div>
+   <div class="row">${[['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly']].map(([k, l]) => `<button class="chip ${t.g === k ? 'on' : ''}" data-a="trG" data-x="${k}">${l}</button>`).join('')}</div></div>
+  <div class="card" style="padding:12px 8px"><div class="row sb" style="padding:0 10px"><h2>Clinicians · ${esc(CM[t.cm][0].toLowerCase())} per ${gName}</h2><div class="row">${Object.entries(CM).map(([k, [l]]) => `<button class="chip ${t.cm === k ? 'on' : ''}" data-a="trCM" data-x="${k}">${l}</button>`).join('')}</div></div>
+   ${tableFor(CLIN, sumC, CM[t.cm][1], 'All clinicians')}<div class="sm mut" style="padding:6px 10px">Under each number: change from the ${gName} before (as a % when the earlier number is 5 or more, otherwise as + or − a count).${P.some(p => p.partial) && t.g !== 'day' ? ` * ${gName} not finished yet: its % compares with the same number of days of the ${gName} before.` : ''}</div></div>
+  <div class="card" style="margin-top:16px"><div class="row sb"><h2>Compare two ${gName}s</h2><div class="row"><select class="i" id="trA" style="width:auto">${opt(A)}</select><span class="mut">vs</span><select class="i" id="trB" style="width:auto">${opt(B)}</select></div></div>
+   ${pa.partial && kB.length < pb.keys.length ? `<div class="sm mut">${esc(pa.full)} isn't finished, so it's compared with the first ${kB.length} days of ${esc(pb.full)}.</div>` : ''}
+   <div class="scroll" style="overflow-x:auto"><table style="min-width:720px"><thead><tr><th>Clinician</th><th class="r">Sessions</th><th class="r">Change</th><th class="r">Days worked</th><th class="r">Per day</th><th class="r">New patients</th><th class="r">No-shows / cancelled</th><th>Why</th></tr></thead><tbody>
+   ${cmp.map(({ s, w }) => `<tr><td><b>${esc(s.name)}</b><div class="sm mut">${esc(s.title)}</div></td><td class="r"><b>${w.a.done}</b><div class="sm mut">vs ${w.b.done}</div></td><td class="r">${w.ch == null ? '—' : `<span class="pill ${w.ch < 0 ? 'p-c' : 'p-t'}">${w.ch > 0 ? '+' : ''}${w.ch}%</span>`}</td><td class="r">${w.a.worked}<div class="sm mut">vs ${w.b.worked}</div></td><td class="r">${w.a.worked ? (w.a.done / w.a.worked).toFixed(1) : '—'}<div class="sm mut">vs ${w.b.worked ? (w.b.done / w.b.worked).toFixed(1) : '—'}</div></td><td class="r">${w.a.newp}<div class="sm mut">vs ${w.b.newp}</div></td><td class="r">${w.a.noshow} / ${w.a.cancel}<div class="sm mut">vs ${w.b.noshow} / ${w.b.cancel}</div></td><td class="sm">${w.lines.map(esc).join('; ')}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card" style="margin-top:16px;padding:12px 8px"><div class="row sb" style="padding:0 10px"><h2>Reception · ${esc(RM[t.rm][0].toLowerCase())} per ${gName}</h2><div class="row">${Object.entries(RM).map(([k, [l]]) => `<button class="chip ${t.rm === k ? 'on' : ''}" data-a="trRM" data-x="${k}">${l}</button>`).join('')}</div></div>
+   ${tableFor(RECEP, sumR, RM[t.rm][1], 'All reception')}</div>
+  <div class="card" style="margin-top:16px;padding:12px 8px"><h2 style="padding:0 10px">Reception · ${esc(pa.full)} vs ${esc(pb.full)}</h2>
+   <div class="scroll" style="overflow-x:auto"><table style="min-width:620px"><thead><tr><th>Receptionist</th><th class="r">Days worked</th><th>Off</th><th class="r">Calls</th><th class="r">Booked</th><th class="r">Reminders</th><th class="r">Invites</th></tr></thead><tbody>
+   ${rcmp.map(({ s, a, b }) => `<tr><td><b>${esc(s.name)}</b></td><td class="r">${a.worked}<div class="sm mut">vs ${b.worked}</div></td><td class="sm">${offTxt(a.offDays) || '—'}</td>${['calls', 'booked', 'reminders', 'invites'].map(f => { const p = pct(a[f], b[f]); return `<td class="r">${a[f]}<div class="sm ${p == null ? 'mut' : ''}" style="${p == null ? '' : 'color:' + (p < 0 ? 'var(--coral)' : 'var(--teal)')}">${p == null ? 'vs ' + b[f] : (p > 0 ? '+' : '') + p + '%'}</div></td>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+}
+
+function vTeam() {
+  const calls = DB.fus.flatMap(f => f.calls).filter(c => c.t > d0(-7));
+  const perm = { owner: ['Full', 'Full', 'Full'], clinician: ['Own patients', 'Create', 'No'], reception: ['Hidden', 'Call & remind', 'No'] };
+  const did = s => s.role === 'reception' ? `${DB.fus.flatMap(f => f.calls).filter(c => c.by === s.id && c.t > d0(-7)).length} calls this week` : s.role === 'clinician' ? `${DB.fus.filter(f => f.owner === s.id && f.status === 'open').length} open follow-ups` : '—';
+  return `<div class="top"><div><span class="rolepill">Owner / Manager view</span><h1 style="margin-top:6px">Team &amp; settings</h1><div class="mut">Sees everything: all patients, all staff, rules and the audit trail.</div></div><button class="btn" data-a="inviteStaff">+ Invite staff member</button></div>
+  <div class="kpis"><div class="card kpi"><div class="num">${retRate(30)}%</div><div class="l">follow-up return rate</div></div><div class="card kpi"><div class="num">${calls.length}</div><div class="l">calls logged this week</div></div>
+   <div class="card kpi"><div class="num">${Math.round(DB.patients.filter(linked).length / (DB.patients.length || 1) * 100)}%</div><div class="l">patients with a linked Passport</div></div><div class="card kpi"><div class="num">${DB.staff.filter(s => s.active).length}</div><div class="l">active staff accounts</div></div></div>
+  <div class="card" style="margin-top:16px;padding:12px 8px"><h2 style="padding:0 10px">Team and access</h2><div class="sm mut" style="padding:0 10px">Each role sees only what it needs.</div>
+   <table><thead><tr><th>Name</th><th>Role</th><th class="hm">Medical records</th><th class="hm">Follow-ups</th><th class="hm">Overview &amp; settings</th><th class="hm">This week</th><th></th></tr></thead><tbody>
+   ${DB.staff.map(s => `<tr><td><b>${esc(s.name)}</b><div class="sm mut">${esc(s.email)}</div></td><td>${esc(s.title)}${s.invite ? ' <span class="pill p-g">Invite sent</span>' : !s.active ? ' <span class="pill p-n">Switched off</span>' : ''}</td>${perm[s.role].map(x => `<td class="hm">${x}</td>`).join('')}<td class="hm sm">${did(s)}</td>
+    <td class="r">${s.role === 'owner' ? '' : `<button class="btn ${s.active || s.invite ? 'c' : 's'} sm2" data-a="toggleStaff" data-x="${s.id}">${s.active || s.invite ? 'Switch off' : 'Switch on'}</button>`}</td></tr>`).join('')}</tbody></table>
+   <div class="sm mut" style="padding:6px 10px">When someone leaves, switch their account off. Access stops at once.</div></div>
+  <div class="g2e"><div class="card"><h2>Clinic settings</h2>
+    <div class="li"><div style="flex:1">Smart follow-up rules</div><span class="sm mut">${DB.rules.filter(r => r.on).length} active</span><button class="btn w sm2" data-a="tab" data-x="followups">Edit</button></div>
+    <div class="li"><div style="flex:1">Reminder channels</div><span class="sm mut">${esc(DB.clinic.channels)}</span></div>
+    <div class="li"><div style="flex:1">Reminder message templates</div><span class="sm mut">EN · FR · AR</span><button class="btn w sm2" data-a="templates">View</button></div>
+    <div class="li"><div style="flex:1">Clinic QR code for Passport sharing</div><button class="btn w sm2" data-a="clinicQR">Show</button></div>
+    <div class="li"><div style="flex:1">Specialties</div><span class="sm mut">${esc(DB.clinic.specs)}</span></div></div>
+   <div class="card"><h2>Audit trail</h2><div class="sm mut">Every time someone opens a Passport or contacts a patient.</div>${DB.audit.slice(0, 9).map(a => `<div class="li sm"><div style="flex:1"><b>${a.who === 'patient' ? 'Patient' : esc(ST(a.who).short)}</b> ${esc(a.what)}</div><span class="mut">${a.t > d0(0) ? 'Today ' + fmtT(a.t) : fmtD(a.t)}</span></div>`).join('')}</div></div>`;
+}
+
+
+/* ---- link to the real Health Passport app (index.html) on the same site ---- */
+function fromBridge(cc) { let B; try { B = JSON.parse(localStorage.getItem('hptry_bridge')) || {} } catch (e) { B = {} }
+  for (const [pid, b] of Object.entries(B)) { const c = (b.codes || []).find(z => z.code === cc); if (!c) continue;
+    let p = DB.patients.find(z => z.id === pid);
+    if (!p) { p = { id: pid, name: b.name, age: b.age, sex: '—', phone: b.phone || '—', lang: b.lang || 'English', langs: b.lang || 'English', prefTime: 'Any time', reason: (b.issues[0] || {}).t || '—', visits: [], notes: [], requests: [], sent: [], share: null, passport: null }; DB.patients.push(p); }
+    p.name = b.name; p.age = b.age; p.sex = b.sex || p.sex; if (b.phone) p.phone = b.phone;
+    p.passport = { allergies: b.allergies, meds: b.meds, conditions: b.conditions, surgery: '—', contact: b.contact, blood: b.blood, issues: b.issues };
+    const k = { code: cc, pid, issues: c.issues, until: c.until, exp: c.exp }; DB.codes.push(k); return k; }
+  return null; }
+/* ================= patient app (individual) ================= */
+function vPatientApp() {
+  const p = PT('p1'), L = linked(p), fo = DB.fus.find(f => f.pid === p.id && f.status === 'open'), req = p.requests.filter(r => r.status === 'waiting');
+  const tabs = [['clinics', 'My clinics'], ['share', 'Share'], ['passport', 'Passport'], ['emergency', 'Emergency']];
+  let body = '';
+  if (S.ptab === 'clinics') body = `<h2>My clinics</h2>
+    ${fo && fo.reminders.length ? `<div class="card" style="border-color:var(--gold)"><span class="pill p-g">Reminder · ${esc(DB.clinic.name)}</span><p style="margin:8px 0">Your ${esc(fo.why.split(',').pop().trim())} is due. Book a visit so your progress can be checked.</p><div class="row"><button class="btn sm2" data-a="pBook" data-x="${fo.id}">Book visit</button><span class="sm mut">or call +971 4 000 0000</span></div></div>` : ''}
+    <div class="card" style="margin-top:12px"><div class="row sb"><b>${esc(DB.clinic.name)}</b>${L ? '<span class="pill p-t">Sharing</span>' : '<span class="pill p-n">Not sharing</span>'}</div>
+     ${L ? `<div class="sm mut">Access ${p.share.until ? 'until ' + fmtDY(p.share.until) : 'until you stop it'} · shared ${fmtD(p.share.since)}</div><div class="sm" style="margin-top:8px">They can see: ${p.passport.issues.filter(i => p.share.issues.includes(i.id)).map(i => esc(i.t)).join(', ')}${p.share.meds ? ', allergies &amp; medicines' : ''}</div><div class="sm mut">Hidden: ${p.passport.issues.filter(i => !p.share.issues.includes(i.id)).map(i => esc(i.t.toLowerCase())).join(', ') || 'nothing'}</div>
+     <div class="row" style="margin-top:10px"><button class="btn s sm2" data-a="ptab" data-x="share">Change</button><button class="btn c sm2" data-a="pStop">Stop sharing</button></div>` : `<div class="sm mut">They can't see your Passport. Share again from the Share tab.</div>`}</div>
+    ${req.map(r => `<div class="card" style="margin-top:12px"><span class="pill p-g">Request from your clinic</span><p style="margin:8px 0">${esc(ST(r.by).short)} asked for your <b>${esc(r.what)}</b>.</p><div class="row"><button class="btn sm2" data-a="pShareDoc" data-x="${r.id}">Share it</button><button class="btn w sm2" data-a="pNotNow" data-x="${r.id}">Not now</button></div></div>`).join('')}
+    ${p.sent.slice().reverse().slice(0, 4).map(s => `<div class="card" style="margin-top:12px"><span class="pill p-t">New from clinic</span><div style="margin-top:6px"><b>${esc(s.title)}</b>, ${fmtD(s.t)}. Added to ${esc(s.issue || 'your Passport')}.</div></div>`).join('')}`;
+  else if (S.ptab === 'share') {
+    const sel = S.shareSel || (L ? p.share.issues.slice() : p.passport.issues.map(i => i.id)); S.shareSel = sel;
+    body = `<h2>Share with a clinic</h2><div class="sm mut">You choose what they see, and for how long.</div>
+    ${S.code && S.code.exp > Date.now() ? `<div class="card qr" style="margin-top:12px"><div class="sm mut">Show this to reception, or let them scan it</div><canvas id="qrc"></canvas><div class="code">${S.code.code}</div><div class="sm mut">Code expires at ${fmtT(S.code.exp)}</div><button class="btn w sm2" style="margin-top:10px" data-a="pCodeDone">Done</button></div>` : `
+    <div class="card" style="margin-top:12px"><b>1. What to share</b>${p.passport.issues.map(i => `<label class="li" style="cursor:pointer"><input type="checkbox" data-a="pSel" data-x="${i.id}" ${sel.includes(i.id) ? 'checked' : ''} style="width:20px;height:20px"><span style="flex:1">${esc(i.t)}</span><span class="sm mut">${i.docs.length} documents</span></label>`).join('')}<label class="li"><input type="checkbox" checked disabled style="width:20px;height:20px"><span>Allergies, medicines, surgeries (always, for your safety)</span></label>
+     <b style="display:block;margin-top:12px">2. For how long</b><div class="chips">${[['visit', 'This visit'], ['3m', '3 months'], ['open', 'Until I stop']].map(([k, l]) => `<button class="chip ${(S.dur || '3m') === k ? 'on' : ''}" data-a="pDur" data-x="${k}">${l}</button>`).join('')}</div>
+     <button class="btn" style="width:100%" data-a="pCode">3. Create my share code</button></div>`}
+    <div class="sm mut" style="margin-top:10px">You can stop sharing any time. The clinic can send reports back into your Passport.</div>`;
+  } else if (S.ptab === 'passport') body = `<h2>My Passport</h2>${p.passport.issues.map(i => `<div class="card" style="margin-top:12px"><b>${esc(i.t)}</b>${i.docs.slice().sort((a, b) => b[1] - a[1]).map(([t, n, ty, src]) => `<div class="li sm"><div style="flex:1"><b>${esc(t)}</b><div class="mut">${esc(ty)} · ${esc(src)}</div></div>${fmtD(at(n))}</div>`).join('')}</div>`).join('')}
+    <div class="sm mut" style="margin-top:12px">Your full Passport app has uploads, AI summaries and doctor-visit prep. This demo shows the clinic link.</div>`;
+  else body = `<h2>Emergency card</h2><div class="card" style="border:2px solid var(--coral)"><div class="k">Name</div><b>${esc(p.name)}</b><div class="k" style="margin-top:8px">Blood type</div><b>${esc(p.passport.blood)}</b><div class="k" style="margin-top:8px">Allergies</div><b style="color:var(--coral)">${esc(p.passport.allergies)}</b><div class="k" style="margin-top:8px">Medicines</div>${esc(p.passport.meds)}<div class="k" style="margin-top:8px">Conditions</div>${esc(p.passport.conditions)}<div class="k" style="margin-top:8px">Emergency contact</div>${esc(p.passport.contact)}</div>`;
+  return `<div class="phone"><div class="phead"><div class="row sb"><div><div class="brand" style="color:#fff;margin:0">Health Passport</div><div class="sm" style="opacity:.85">${esc(p.name)} · Individual</div></div><button class="btn w sm2" data-a="logout">Log out</button></div></div>
+   <div class="pbody">${body}${demoNote()}</div><nav class="pnav">${tabs.map(([k, l]) => `<button class="${S.ptab === k ? 'on' : ''}" data-a="ptab" data-x="${k}">${l}</button>`).join('')}</nav></div>`;
+}
+function drawQR(c, text) { try { const q = new QRLIB.QRCode(-1, QRLIB.ECL.M); q.addData(text); q.make(); const n = q.getModuleCount(), s = 8, m = 3; c.width = c.height = (n + 2 * m) * s; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#10232a'; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + m) * s, (r + m) * s, s, s); } catch (e) {} }
+
+/* ================= modals ================= */
+function modal(title, html) { document.getElementById('sheet').innerHTML = `<div class="row sb" style="margin-bottom:8px"><h2 style="margin:0">${title}</h2><button class="btn w sm2" data-a="close" aria-label="Close">✕</button></div>${html}`; document.getElementById('modal').classList.remove('hide'); }
+const close = () => document.getElementById('modal').classList.add('hide');
+const TPL = { English: 'Hi {name}, this is {clinic}. Your {why} is due. Reply or call us to book a visit.', French: 'Bonjour {name}, ici {clinic}. Votre {why} est prévu(e). Répondez ou appelez-nous pour prendre rendez-vous.', Arabic: 'مرحباً {name}، معك {clinic}. حان موعد {why}. يرجى الرد أو الاتصال بنا لحجز موعد.' };
+
+/* ================= actions ================= */
+const A = {
+  toPatient() { location.href = 'index.html'; return 'keep'; S.view = 'patient'; S.user = { kind: 'patient', id: 'p1' }; S.ptab = 'clinics'; toast('Signed in as Sara Haddad (individual)'); },
+  toClinic() { S.view = 'clogin'; }, home() { location.href = 'index.html'; return 'keep'; }, toInvite() { S.view = 'invite'; S.inv = null; },
+  role(x) { S.role = x; }, fill(x) { const s = ST(x); document.getElementById('em').value = s.email; document.getElementById('pw').value = 'demo'; return 'keep'; },
+  logout() { S.user = null; S.view = 'clogin'; S.pat = null; S.tab = null; S.q = ''; S.code = null; S.shareSel = null; },
+  reset() { DB = emptyDB(); save(); S.user = null; S.view = 'clogin'; S.pat = null; toast('Clinic data deleted'); },
+  tab(x) { S.tab = x; S.pat = null; S.q = ''; }, back() { S.pat = null; }, fuf(x) { S.fuf = x; }, close() { close(); return 'keep'; },
+  pat(x) { const m = ME(); if (m && m.role !== 'reception' && linked(PT(x))) log(`opened ${PT(x).name}'s Passport`); S.pat = x; },
+  remind(x) { const f = DB.fus.find(z => z.id === x), p = PT(f.pid), ch = linked(p) ? 'WhatsApp' : p.lang === 'French' ? 'Email' : 'SMS';
+    modal('Send reminder', `<div class="sm mut">${ch} to ${esc(p.name)} · in ${esc(p.lang)}</div><div class="card" style="margin-top:10px" dir="${p.lang === 'Arabic' ? 'rtl' : 'ltr'}">${esc(TPL[p.lang].replace('{name}', p.name.split(' ')[0]).replace('{clinic}', DB.clinic.name).replace('{why}', f.why.split(',').pop().trim()))}</div>${linked(p) ? '<div class="sm mut" style="margin-top:8px">It also appears in their Health Passport.</div>' : ''}<button class="btn" style="width:100%;margin-top:12px" data-a="doRemind" data-x="${x}">Send ${ch}</button>`); return 'keep'; },
+  doRemind(x) { const f = DB.fus.find(z => z.id === x), p = PT(f.pid), ch = linked(p) ? 'WhatsApp' : p.lang === 'French' ? 'Email' : 'SMS'; f.reminders.push({ t: Date.now(), ch, lang: p.lang }); log(`sent a ${ch} reminder to ${p.name}`); close(); toast(`${ch} reminder sent in ${p.lang} (demo, nothing is really sent)`); },
+  remindAll() { const m = ME(); let n = 0; DB.fus.filter(f => f.status === 'open' && f.due < d0(0) && f.type === 'review' && (m.role !== 'clinician' || f.owner === m.id)).forEach(f => { const p = PT(f.pid); f.reminders.push({ t: Date.now(), ch: linked(p) ? 'WhatsApp' : 'SMS', lang: p.lang }); n++; }); log(`sent reminders to ${n} overdue patients`); toast(`${n} reminders sent, each in the patient's language (demo)`); },
+  callLog(x) { const f = DB.fus.find(z => z.id === x); modal('Log a call', `<div class="sm mut">${esc(PT(f.pid).name)} · ${esc(PT(f.pid).phone)}</div><div class="chips">${['No answer', 'Will call back', 'Booked', "Doesn't want to come back"].map(o => `<button class="chip" data-a="doCall" data-x="${x}|${o}">${o}</button>`).join('')}</div>`); return 'keep'; },
+  doCall(x) { const [id, out] = x.split('|'), f = DB.fus.find(z => z.id === id), m = ME(); f.calls.push({ t: Date.now(), by: m.id, out }); if (out === 'Booked') { f.status = 'booked'; f.bookedFor = at(2, 18); } if (out === "Doesn't want to come back") f.status = 'missed'; log(`called ${PT(f.pid).name}: ${out.toLowerCase()}`); close(); toast('Call logged'); },
+  noAns(x) { A.doCall(x + '|No answer'); }, dial(x) { const p = PT(DB.fus.find(z => z.id === x).pid); toast(`Call ${p.name}: ${p.phone}`); return 'keep'; },
+  booked(x) { const f = DB.fus.find(z => z.id === x); f.status = 'booked'; f.bookedFor = at(2, 18); f.calls.push({ t: Date.now(), by: ME().id, out: 'Booked' }); log(`booked ${PT(f.pid).name}'s follow-up`); toast(`Booked for ${fmtD(f.bookedFor)}, 18:00`); },
+  invite(x) { const p = PT(x); p.invited = Date.now(); log(`invited ${p.name} to Health Passport`); modal('Invite sent', `<div class="card">${p.lang === 'Arabic' ? '<div dir="rtl">' + esc(DB.clinic.name) + ' تدعوك لإنشاء جواز صحي. ستصلك تقاريرك وتذكيراتك فيه مباشرة.</div>' : `${esc(DB.clinic.name)} invites you to create a free Health Passport. Your reports and reminders from us will arrive there automatically.`}<div style="margin-top:8px;color:var(--teal);font-weight:600">Create my Passport →</div></div><div class="sm mut" style="margin-top:8px">Sent by SMS to ${esc(p.phone)} (demo).</div>`); return 'keep'; },
+  reqDoc(x) { modal('Request a document', `<label class="f">What do you need?</label><input class="i" id="rq" placeholder="e.g. Full MRI report"><button class="btn" style="width:100%;margin-top:12px" data-a="doReq" data-x="${x}">Send request to the patient</button><div class="sm mut" style="margin-top:8px">The patient gets it in their Passport and chooses whether to share.</div>`); return 'keep'; },
+  doReq(x) { const w = document.getElementById('rq').value.trim(); if (!w) { toast('Type what you need'); return 'keep'; } PT(x).requests.push({ id: uid(), what: w, by: ME().id, t: Date.now(), status: 'waiting' }); log(`requested "${w}" from ${PT(x).name}`); close(); toast('Request sent to the patient\'s Passport'); },
+  send(x) { const p = PT(x); modal(`Send to ${linked(p) ? 'Passport' : 'patient'}`, `<label class="f">Title</label><input class="i" id="st" value="Visit report – ${fmtD(Date.now())}"><label class="f">Attach file (PDF or photo)</label><input class="i" type="file" accept="application/pdf,image/*"><label class="f">Add to health issue</label><select class="i" id="si">${linked(p) ? p.passport.issues.filter(i => p.share.issues.includes(i.id)).map(i => `<option>${esc(i.t)}</option>`).join('') : '<option>—</option>'}</select>
+    <button class="btn" style="width:100%;margin-top:12px" data-a="doSend" data-x="${x}">Send</button>${linked(p) ? '' : '<div class="sm mut" style="margin-top:8px">No Passport yet: the patient gets a link by SMS and an invite to create a Passport, with this report already inside.</div>'}`); return 'keep'; },
+  doSend(x) { const p = PT(x); p.sent.push({ t: Date.now(), title: document.getElementById('st').value || 'Report', issue: document.getElementById('si').value, by: ME().id, kind: 'report' }); if (!linked(p)) p.invited = Date.now(); log(`sent a report to ${p.name}${linked(p) ? "'s Passport" : ''}`); close(); toast(linked(p) ? 'Sent. It is now in the patient\'s Passport.' : 'Sent by SMS with a Passport invite'); },
+  refer(x) { modal('Refer', `<label class="f">Refer to</label><input class="i" id="rf" placeholder="Doctor or clinic name"><label class="f">Reason</label><input class="i"><button class="btn" style="width:100%;margin-top:12px" data-a="doRefer" data-x="${x}">Send referral</button><div class="sm mut" style="margin-top:8px">${linked(PT(x)) ? 'The patient is asked to share their Passport with the new doctor.' : 'A referral letter is sent to the patient.'}</div>`); return 'keep'; },
+  doRefer(x) { log(`referred ${PT(x).name}`); close(); toast('Referral sent'); },
+  setFu(x) { modal('Set follow-up', `<label class="f">Why should they come back?</label><input class="i" id="fw" placeholder="e.g. 6-week review"><label class="f">When</label><div class="chips">${[[14, '2 weeks'], [28, '4 weeks'], [42, '6 weeks'], [90, '3 months']].map(([n, l]) => `<button class="chip ${n === 28 ? 'on' : ''}" data-a="fuDays" data-x="${n}">${l}</button>`).join('')}</div><button class="btn" style="width:100%;margin-top:8px" data-a="doFu" data-x="${x}">Save</button><div class="sm mut" style="margin-top:8px">If they haven't booked by then, they appear on reception's call list.</div>`); S.fuDays = 28; return 'keep'; },
+  fuDays(x) { S.fuDays = +x; document.querySelectorAll('#sheet .chip').forEach(c => c.classList.toggle('on', c.dataset.x === x)); return 'keep'; },
+  doFu(x) { const w = document.getElementById('fw').value.trim() || 'Review'; DB.fus.filter(f => f.pid === x && f.status === 'open').forEach(f => f.status = 'booked'); DB.fus.push({ id: 'f' + uid(), pid: x, owner: ME().role === 'clinician' ? ME().id : 's2', why: w, due: d0(S.fuDays), reminders: [], calls: [], status: 'open', type: 'review' }); close(); toast(`Follow-up set for ${fmtD(d0(S.fuDays))}`); },
+  addVisit(x) { modal('Add visit', `<label class="f">Service</label><select class="i" id="vs"><option>Physio session</option><option>Initial assessment</option><option>Consultation</option><option>Review</option><option>Custom insoles</option></select><label class="f">Paid (AED)</label><input class="i" id="vp" type="number" value="350"><button class="btn" style="width:100%;margin-top:12px" data-a="doVisit" data-x="${x}">Add</button>`); return 'keep'; },
+  doVisit(x) { PT(x).visits.push({ t: Date.now(), what: document.getElementById('vs').value, by: ME().role === 'clinician' ? ME().id : 's2', paid: +document.getElementById('vp').value || 0 }); close(); toast('Visit added'); },
+  note(x) { const t = document.getElementById('nt').value.trim(); if (!t) return 'keep'; PT(x).notes.push({ by: ME().id, t: Date.now(), text: t }); toast('Note added (clinic team only)'); },
+  addPat() { modal('Add patient', `<b>Patient has Health Passport</b><div class="sm mut">Ask them to open Share in their app and show you the code.</div><div class="row" style="margin-top:8px"><input class="i" id="ac" placeholder="HP-1234" style="flex:1;text-transform:uppercase"><button class="btn" data-a="doCode">Open</button></div><div id="aerr" class="sm" style="color:var(--coral);min-height:18px"></div>
+    <b style="display:block;margin-top:14px">No Passport yet</b><label class="f">Name</label><input class="i" id="an"><label class="f">Mobile</label><input class="i" id="ap" type="tel"><label class="f">Language</label><select class="i" id="al"><option>English</option><option>Arabic</option><option>French</option></select><button class="btn s" style="width:100%;margin-top:12px" data-a="doNew">Add and invite to Passport</button>`); return 'keep'; },
+  doCode() { const c = document.getElementById('ac').value.toUpperCase().replace(/\s/g, ''), cc = /^\d{4}$/.test(c) ? 'HP-' + c : c, k = DB.codes.find(z => z.code === cc) || fromBridge(cc);
+    if (!k || k.exp < Date.now() || k.used) { document.getElementById('aerr').textContent = 'Code not found or expired. Ask the patient to create a new one (try logging in as the individual first).'; return 'keep'; }
+    const p = PT(k.pid); p.share = { issues: k.issues, meds: true, since: Date.now(), until: k.until, active: true, via: 'scan' }; k.used = true; log(`linked ${p.name}'s Passport by scan`); close(); S.pat = p.id; toast(`${p.name}'s Passport is now linked`); },
+  doNew() { const n = document.getElementById('an').value.trim(), ph = document.getElementById('ap').value.trim(); if (!n || !ph) { toast('Name and mobile please'); return 'keep'; } const p = { id: 'p' + uid(), name: n, age: '—', sex: '—', phone: ph, lang: document.getElementById('al').value, langs: document.getElementById('al').value, prefTime: 'Any time', reason: '—', visits: [], notes: [], requests: [], sent: [], share: null, passport: null, invited: Date.now() }; DB.patients.push(p); log(`added ${n} and invited them to Health Passport`); close(); S.pat = p.id; toast('Patient added. Passport invite sent by SMS (demo).'); },
+  inviteStaff() { modal('Invite staff member', `<label class="f">Name</label><input class="i" id="sn"><label class="f">Work email</label><input class="i" id="se" type="email"><label class="f">Role</label><select class="i" id="sr"><option value="clinician|Clinician">Clinician</option><option value="reception|Receptionist">Receptionist</option><option value="owner|Manager">Manager</option></select><button class="btn" style="width:100%;margin-top:12px" data-a="doInvStaff">Send invite</button><div class="sm mut" style="margin-top:8px">They get an email, set their own password, and log in with the role you chose. The link expires in 7 days.</div>`); return 'keep'; },
+  doInvStaff() { const n = document.getElementById('sn').value.trim(), e = document.getElementById('se').value.trim().toLowerCase(), [r, t] = document.getElementById('sr').value.split('|'); if (!n || !e) { toast('Name and email please'); return 'keep'; } if (DB.staff.some(s => s.email === e)) { toast('This email already has an account'); return 'keep'; }
+    DB.staff.push({ id: 's' + uid(), name: n, short: n.split(' ')[0], role: r, title: t, spec: r === 'clinician' ? 'Physiotherapy' : undefined, email: e, pass: '', active: false, invite: true }); log(`invited ${n} as ${t}`); close(); toast(`Invite sent to ${e}. Log out and use "I have an invite" to try it.`); },
+  toggleStaff(x) { const s = ST(x); if (s.active || s.invite) { s.active = false; s.invite = false; log(`switched off ${s.name}'s account`); toast(`${s.name} can no longer log in`); } else { s.active = true; log(`switched on ${s.name}'s account`); toast(`${s.name} can log in again`); } },
+  rule(x) { const r = DB.rules.find(z => z.id === x); r.on = !r.on; },
+  trG(x) { S.tr.g = x; S.tr.a = null; S.tr.b = null; }, trCM(x) { S.tr.cm = x; }, trRM(x) { S.tr.rm = x; },
+  ovMode(x) { S.ov.mode = x; }, ovDay(x) { S.ov.date = x; S.ov.mode = 'day'; }, ovMonth(x) { S.ov.month = x; S.ov.mode = 'month'; },
+  askChip(x) { ask(x); return 'keep'; },
+  newRule() { modal('New rule', `<label class="f">Name</label><input class="i" id="rn" placeholder="e.g. Post-op shoulder"><label class="f">What happens</label><input class="i" id="rd" placeholder="e.g. Review at 6 weeks"><button class="btn" style="width:100%;margin-top:12px" data-a="doRule">Add rule</button>`); return 'keep'; },
+  doRule() { const n = document.getElementById('rn').value.trim(); if (!n) return 'keep'; DB.rules.push({ id: uid(), name: n, desc: document.getElementById('rd').value.trim(), on: true }); close(); },
+  templates() { modal('Reminder templates', ['English', 'French', 'Arabic'].map(l => `<div class="k" style="margin-top:10px">${l}</div><div class="card" dir="${l === 'Arabic' ? 'rtl' : 'ltr'}">${esc(TPL[l])}</div>`).join('')); return 'keep'; },
+  clinicQR() { modal('Clinic QR code', `<div class="qr"><canvas id="cq"></canvas><div class="sm mut">Patients scan this in their Health Passport app to share with ${esc(DB.clinic.name)}.</div></div>`); drawQR(document.getElementById('cq'), 'HEALTHPASSPORT:CLINIC:SUNRISE-DEMO'); return 'keep'; },
+  // patient side
+  ptab(x) { S.ptab = x; if (x !== 'share') S.code = null; }, pSel(x) { const s = S.shareSel, i = s.indexOf(x); i < 0 ? s.push(x) : s.splice(i, 1); return 'keep'; }, pDur(x) { S.dur = x; },
+  pCode() { if (!S.shareSel.length) { toast('Pick at least one health issue'); return 'keep'; } const code = 'HP-' + (1000 + Math.floor(Math.random() * 9000)), d = S.dur || '3m'; S.code = { code, exp: Date.now() + 6e5 }; DB.codes.push({ code, pid: 'p1', issues: S.shareSel.slice(), until: d === 'visit' ? d0(1) : d === '3m' ? d0(90) : null, exp: Date.now() + 6e5 }); toast('Code ready. Log out and log in as the clinic to open it.'); },
+  pCodeDone() { S.code = null; S.ptab = 'clinics'; },
+  pStop() { const p = PT('p1'); p.share.active = false; DB.audit.unshift({ t: Date.now(), who: 'patient', what: `${p.name} ended access for this clinic` }); toast('Sharing stopped. The clinic can no longer see your Passport.'); },
+  pShareDoc(x) { const p = PT('p1'), r = p.requests.find(z => z.id === x); r.status = 'shared'; p.passport.issues[0].docs.push([r.what, 0, 'Imaging', 'Imaging centre, Dubai']); DB.audit.unshift({ t: Date.now(), who: 'patient', what: `${p.name} shared "${r.what}"` }); toast('Shared with your clinic'); },
+  pNotNow(x) { PT('p1').requests.find(z => z.id === x).status = 'declined'; toast('OK. The clinic will see you said not now.'); },
+  pBook(x) { toast('Call +971 4 000 0000 to book (demo)'); return 'keep'; }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) { if (e.target.id === 'modal') close(); return; }
+  if (b.tagName === 'INPUT' && b.type === 'checkbox') { A[b.dataset.a](b.dataset.x); save(); return; }
+  e.preventDefault(); const r = A[b.dataset.a] && A[b.dataset.a](b.dataset.x); save();
+  if (r === 'keep') return;
+  render(); if (!['role', 'rule', 'pDur', 'fuf', 'trCM', 'trRM', 'trG', 'ovMode', 'ovDay', 'ovMonth'].includes(b.dataset.a) && !b.closest('#sheet')) window.scrollTo(0, 0);
+});
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target.dataset.form;
+  if (f === 'creg') { const g = id => document.getElementById(id).value.trim(), err = m => document.getElementById('lerr').textContent = m;
+    const cn = g('cn'), cs = g('cs'), on = g('on'), em = g('em').toLowerCase(), pw = document.getElementById('pw').value;
+    if (!cn || !on || !em) return err('Please fill in the clinic name, your name and your email.');
+    if (pw.length < 4) return err('Choose a password of at least 4 characters.');
+    DB.clinic = { name: cn, specs: cs, channels: 'WhatsApp, SMS, Email' };
+    const s = { id: 's' + uid(), name: on, short: on.split(' ')[0], role: 'owner', title: 'Owner / Manager', email: em, pass: pw, active: true };
+    DB.staff.push(s); DB.audit.unshift({ t: Date.now(), who: s.id, what: 'registered the clinic' });
+    S.role = 'owner'; S.user = { kind: 'staff', id: s.id }; S.view = 'clinic'; S.tab = null; S.pat = null; save(); render(); window.scrollTo(0, 0); toast('Welcome to ' + cn); return; }
+  if (f === 'login') { const em = document.getElementById('em').value.trim().toLowerCase(), pw = document.getElementById('pw').value, s = DB.staff.find(x => x.email === em), err = m => document.getElementById('lerr').textContent = m;
+    if (!s || s.pass !== pw || !pw) return err('Email or password is incorrect.');
+    if (!s.active) return err(s.invite ? 'Open your invite first to set a password.' : 'This account has been switched off by your manager.');
+    if (s.role !== S.role) return err(`This account is a ${s.title}. Pick that role above.`);
+    S.user = { kind: 'staff', id: s.id }; S.view = 'clinic'; S.tab = null; S.pat = null; toast(`Logged in as ${s.name} (${s.title})`); }
+  else if (f === 'ask') { const q = document.getElementById('askq').value.trim(); if (q) ask(q); return; }
+  else if (f === 'findinv') { const em = document.getElementById('ie').value.trim().toLowerCase(), s = DB.staff.find(x => x.email === em && x.invite); if (!s) { document.getElementById('ierr').textContent = 'No open invite for this email.'; return; } S.inv = s.id; }
+  else if (f === 'setpw') { const s = ST(S.inv), pw = document.getElementById('np').value; if (pw.length < 4) { toast('Choose a password of at least 4 characters'); return; } s.pass = pw; s.active = true; s.invite = false; DB.audit.unshift({ t: Date.now(), who: s.id, what: 'accepted their invite and set a password' }); S.user = { kind: 'staff', id: s.id }; S.view = 'clinic'; S.tab = null; S.role = s.role; toast(`Welcome, ${s.short}`); }
+  save(); render(); window.scrollTo(0, 0);
+});
+document.addEventListener('input', e => { if (e.target.id === 'pq' || e.target.id === 'hq') { S.q = e.target.value; if (e.target.id === 'hq') { S.tab = 'patients'; } clearTimeout(window._q); window._q = setTimeout(() => { render(); const q = document.getElementById('pq'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }, 250); } });
+document.addEventListener('change', e => { if (e.target.id === 'ovd' && e.target.value) { S.ov.date = e.target.value; render(); } if (e.target.id === 'ovm' && e.target.value) { S.ov.month = e.target.value; render(); } if (e.target.id === 'trA' || e.target.id === 'trB') { S.tr[e.target.id === 'trA' ? 'a' : 'b'] = +e.target.value; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+render();
+}
+</script>
+</body>
+</html>

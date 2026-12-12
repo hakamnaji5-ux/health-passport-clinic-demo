@@ -2370,5 +2370,336 @@ document.addEventListener('click',e=>{const tg=e.target.closest('[data-cl]');if(
 render();
 
 </script>
+<script>
+/* ===== Health Passport add-on (Dec 2026): records by exam or by issue (AI), trend charts in Ask AI, share with a doctor, visit summary, original documents, no suggested checks ===== */
+(function(){
+if(window.__hpx)return;window.__hpx=1;
+const NT={
+ en:{by_exam:'By exam',by_issue:'By issue',ai_grouped:'Grouped by AI from your documents',tag_grouped:'Quick grouping from tags',grouping:'AI is grouping your records by issue…',regroup:'Regroup with AI',group_fail:"Couldn't group with AI right now. Showing a quick grouping.",records_n:'{n} records',record_1:'1 record',no_issue:'No issues yet. Add a record to get started.',issue_sum:'Summarize this issue',issue_prep:'Prepare a doctor visit',share_dr:'Share with a doctor',trends_h:'Trends',docs_h:'Documents',orig:'Original document',orig_sample:'Example document (sample data)',orig_none:'No original attached. Add a photo or PDF so you and your doctor can always see the source.',attach:'Attach the original',open_full:'Open full screen',attached_ok:'Original attached',share_t:'Share with a doctor',share_s:'Your doctor gets one summary file plus the original documents. Send it by WhatsApp, email or AirDrop. No app needed.',inc_summary:'Visit summary',share_btn:'Share',dl_btn:'Download instead',share_none:'Pick at least one item',shared_ok:'Files ready',pdf_btn:'Save as PDF',sum_title:'Visit summary',sources:'Source documents',prepared:'Prepared with Health Passport on {d}. A summary of the patient\'s own records, not a diagnosis.',trend_of:'Trend · {m}',sum_q:'Give me everything about {x}',age_v:'Age {n}',blood_v:'Blood type {b}',allergies:'Allergies',conditions:'Conditions',patient:'Patient',result:'Result',ref:'Reference',test:'Test',notes:'Notes',orig_pdf:'Original PDF sent with this file: {n}',orig_none_b:'No original document attached.',other:'Other'},
+ fr:{by_exam:'Par examen',by_issue:'Par problème',ai_grouped:'Regroupé par l’IA à partir de vos documents',tag_grouped:'Regroupement rapide par mots-clés',grouping:'L’IA regroupe vos documents par problème…',regroup:'Regrouper avec l’IA',group_fail:'Regroupement IA indisponible pour le moment. Regroupement rapide affiché.',records_n:'{n} documents',record_1:'1 document',no_issue:'Aucun problème pour l’instant. Ajoutez un document pour commencer.',issue_sum:'Résumer ce problème',issue_prep:'Préparer une consultation',share_dr:'Partager avec un médecin',trends_h:'Évolution',docs_h:'Documents',orig:'Document original',orig_sample:'Document d’exemple (données fictives)',orig_none:'Aucun original joint. Ajoutez une photo ou un PDF pour toujours voir la source.',attach:'Joindre l’original',open_full:'Ouvrir en plein écran',attached_ok:'Original joint',share_t:'Partager avec un médecin',share_s:'Votre médecin reçoit un fichier de résumé et les documents originaux. Envoyez-le par WhatsApp, e-mail ou AirDrop. Aucune application nécessaire.',inc_summary:'Résumé de consultation',share_btn:'Partager',dl_btn:'Télécharger plutôt',share_none:'Choisissez au moins un élément',shared_ok:'Fichiers prêts',pdf_btn:'Enregistrer en PDF',sum_title:'Résumé de consultation',sources:'Documents sources',prepared:'Préparé avec Health Passport le {d}. Résumé des documents du patient, pas un diagnostic.',trend_of:'Évolution · {m}',sum_q:'Donne-moi tout sur {x}',age_v:'Âge {n}',blood_v:'Groupe sanguin {b}',allergies:'Allergies',conditions:'Antécédents',patient:'Patient',result:'Résultat',ref:'Référence',test:'Analyse',notes:'Notes',orig_pdf:'PDF original envoyé avec ce fichier : {n}',orig_none_b:'Aucun document original joint.',other:'Autres'},
+ ar:{by_exam:'حسب الفحص',by_issue:'حسب المشكلة',ai_grouped:'جمّعها الذكاء الاصطناعي من مستنداتك',tag_grouped:'تجميع سريع حسب الكلمات',grouping:'الذكاء الاصطناعي يجمّع سجلاتك حسب المشكلة…',regroup:'أعد التجميع بالذكاء الاصطناعي',group_fail:'تعذّر التجميع بالذكاء الاصطناعي الآن. يظهر تجميع سريع.',records_n:'{n} سجلات',record_1:'سجل واحد',no_issue:'لا توجد مشكلات بعد. أضف سجلاً للبدء.',issue_sum:'لخّص هذه المشكلة',issue_prep:'حضّر لزيارة الطبيب',share_dr:'شارك مع طبيب',trends_h:'المؤشرات',docs_h:'المستندات',orig:'المستند الأصلي',orig_sample:'مستند تجريبي (بيانات افتراضية)',orig_none:'لا يوجد أصل مرفق. أضف صورة أو ملف PDF لترى المصدر دائماً.',attach:'أرفق الأصل',open_full:'افتح بملء الشاشة',attached_ok:'تم إرفاق الأصل',share_t:'شارك مع طبيب',share_s:'يحصل طبيبك على ملف ملخص مع المستندات الأصلية. أرسله عبر واتساب أو البريد أو AirDrop. لا حاجة لأي تطبيق.',inc_summary:'ملخص الزيارة',share_btn:'مشاركة',dl_btn:'تنزيل بدلاً من ذلك',share_none:'اختر عنصراً واحداً على الأقل',shared_ok:'الملفات جاهزة',pdf_btn:'احفظ كملف PDF',sum_title:'ملخص الزيارة',sources:'المستندات المصدر',prepared:'أُعدّ باستخدام Health Passport بتاريخ {d}. ملخص لسجلات المريض، وليس تشخيصاً.',trend_of:'المؤشر · {m}',sum_q:'أعطني كل شيء عن {x}',age_v:'العمر {n}',blood_v:'فصيلة الدم {b}',allergies:'الحساسية',conditions:'الحالات',patient:'المريض',result:'النتيجة',ref:'المرجع',test:'الفحص',notes:'ملاحظات',orig_pdf:'ملف PDF الأصلي مرسل مع هذا الملف: {n}',orig_none_b:'لا يوجد مستند أصلي مرفق.',other:'أخرى'}
+};
+const nt=(k,v)=>{let s=(NT[state.lang]&&NT[state.lang][k])||NT.en[k]||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s;};
+const IC_SHARE='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-inline-end:6px"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg>';
+const IC_FOLDER='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const show=v=>v==null?'':Array.isArray(v)?v.map(x=>L(x)).filter(Boolean).join(', '):(L(v)||'');
+const rec=id=>records.find(r=>r.id===id);
+const pkey=()=>(state.mode==='demo'?'demo':(state.account||'u'))+'_'+state.profile;
+const sig=()=>mine().map(r=>r.id).sort().join(',');
+const allMetrics=()=>[...new Set(mine().flatMap(r=>Object.keys(r.values||{})))];
+const trendMetrics=()=>allMetrics().filter(m=>series(m).length>=2);
+const iname=x=>x.name[state.lang]||x.name.en;
+const isSample=r=>typeof SAMPLE_RECORDS!=='undefined'&&SAMPLE_RECORDS.includes(r);
+const XI={},XF={};let grouping=false;
+function loadXI(k){try{const v=JSON.parse(localStorage.getItem('hpx_issues2_'+k));if(v){XI[k]=v;return v;}}catch(e){}return null;}
+function tagIssues(){return topics().map(([g,rs])=>{const n=topicName(g);return{name:{en:n,fr:n,ar:n},ids:rs.map(r=>r.id)};});}
+function issues(){const k=pkey(),c=XI[k]||loadXI(k);if(c&&c.sig===sig())return c;return{src:'tags',list:tagIssues(),sig:sig()};}
+async function groupAI(force){
+ if(grouping||!sampleFn)return;const k=pkey(),s=sig(),recs=mine();if(!recs.length)return;
+ if(!force){const c=XI[k]||loadXI(k);if(c&&c.sig===s&&c.src==='ai')return;}
+ grouping=true;render();
+ const prompt=`Group these personal medical records into health issues, the way a doctor would file them (for example "Right knee injury", "Type 1 diabetes", "Cholesterol", "Vaccinations").
+Rules:
+- Use only the records below. A record can be in more than one issue when it is relevant to both (for example one blood test covering diabetes and cholesterol).
+- Every record must be in at least one issue. Put routine items such as vaccines or general check-ups in an issue like "Vaccinations" or "General check-ups".
+- Between 2 and 8 issues. Short names (at most 4 words). Do not name a diagnosis the records do not state.
+- For each issue also list the lab results that belong to it (only from this list: ${allMetrics().join(', ')||'none'}). A cholesterol result belongs to a cholesterol issue, not to diabetes, unless the records link them.
+- Return ONLY JSON, nothing else: [{"en":"name in English","fr":"name in French","ar":"name in Arabic","ids":["B1","K2"],"metrics":["HbA1c"]}]
+RECORDS:
+${JSON.stringify(recs.map(r=>({id:r.id,date:r.date,type:TYPE_L.en[r.type],title:r.title,tags:r.tags,notes:String(r.notes||'').slice(0,180)})))}`;
+ try{
+  const res=await sampleFn(prompt,{modelTier:'default',cache:true});
+  const arr=JSON.parse(res.text.match(/\[[\s\S]*\]/)[0]);const valid=new Set(recs.map(r=>r.id));
+  const list=arr.map(x=>({name:{en:x.en,fr:x.fr||x.en,ar:x.ar||x.en},ids:[...new Set((x.ids||[]).filter(i=>valid.has(i)))],metrics:(x.metrics||[]).filter(m=>allMetrics().includes(m))})).filter(x=>x.name.en&&x.ids.length);
+  const used=new Set(list.flatMap(x=>x.ids));const rest=recs.filter(r=>!used.has(r.id)).map(r=>r.id);
+  if(rest.length)list.push({name:{en:NT.en.other,fr:NT.fr.other,ar:NT.ar.other},ids:rest});
+  if(list.length&&sig()===s){const v={src:'ai',list,sig:s};XI[k]=v;state.xissue=null;try{localStorage.setItem('hpx_issues2_'+k,JSON.stringify(v));}catch(e){}}else if(sig()!==s)XF[k]=null;
+ }catch(e){toast(nt('group_fail'));}
+ grouping=false;render();
+}
+const _renderRecords=renderRecords;
+renderRecords=function(){
+ const seg=`<div class="seg" style="margin:0 0 12px" role="tablist"><button type="button" data-xview="exam" class="${state.xview!=='issue'?'on':''}">${nt('by_exam')}</button><button type="button" data-xview="issue" class="${state.xview==='issue'?'on':''}">${nt('by_issue')}</button></div>`;
+ if(state.xview!=='issue')return _renderRecords().replace('<label class="search">',seg+'<label class="search">');
+ if(state.xissue!=null)return renderIssue();
+ const I=issues();
+ let h=`<div class="top"><div><div class="muted small">${esc(pname(me()))}</div><h1>${t('tab_records')}</h1></div><div class="avatar" aria-hidden="true">${me().ini}</div></div>${seg}
+ <div class="muted small" style="margin:-2px 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:30px"><span>${grouping?`<span class="thinking">${nt('grouping')}</span>`:I.src==='ai'?'✦ '+nt('ai_grouped'):nt('tag_grouped')}</span>${!grouping&&sampleFn&&mine().length?`<button type="button" class="chip" data-xregroup>${nt('regroup')}</button>`:''}</div>`;
+ const cards=I.list.map((x,i)=>{const rs=x.ids.map(rec).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date));if(!rs.length)return'';
+  const y1=rs[0].date.slice(0,4),y2=rs[rs.length-1].date.slice(0,4);
+  return`<button type="button" class="rec" data-xissue="${i}"><div class="ic rep" aria-hidden="true">${IC_FOLDER}</div><div style="flex:1;min-width:0"><div class="t" dir="auto">${esc(iname(x))}</div><div class="s" dir="auto">${rs.length===1?nt('record_1'):nt('records_n',{n:rs.length})} · ${y1===y2?y1:y1+'–'+y2} · ${esc(rs[rs.length-1].title)}</div></div><span aria-hidden="true" class="muted" style="font-size:22px">›</span></button>`;}).join('');
+ return h+(cards||`<div class="empty">${nt('no_issue')}</div>`);
+};
+function renderIssue(){
+ const x=issues().list[state.xissue];if(!x){state.xissue=null;return renderRecords();}
+ const rs=x.ids.map(rec).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date));
+ const ms=(x.metrics?x.metrics:[...new Set(rs.flatMap(r=>Object.keys(r.values||{})))]).filter(m=>series(m).length>=2);
+ const y1=rs.length?rs[rs.length-1].date.slice(0,4):'',y2=rs.length?rs[0].date.slice(0,4):'';
+ let h=`<div class="top"><div style="display:flex;align-items:center;gap:6px"><button type="button" class="iconbtn" data-xissue-back aria-label="${t('back')}">${ICON_X.back}</button><div><div class="muted small">${esc(pname(me()))} · ${nt('by_issue')}</div><h1 style="font-size:24px" dir="auto">${esc(iname(x))}</h1></div></div></div>
+ <div class="muted small" style="margin:-4px 0 12px">${rs.length===1?nt('record_1'):nt('records_n',{n:rs.length})} · ${y1===y2?y1:y1+'–'+y2}</div>
+ <div style="display:grid;gap:8px;margin-bottom:6px"><button type="button" class="btn" data-xissue-share>${IC_SHARE}${nt('share_dr')}</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="btn ghost" data-xissue-sum>${nt('issue_sum')}</button><button type="button" class="btn ghost" data-xissue-prep>${nt('issue_prep')}</button></div></div>`;
+ if(ms.length){h+=`<h2 style="font-size:18px;margin:18px 0 10px">${nt('trends_h')}</h2>`+ms.slice(0,6).map(m=>`<div class="card xtrend"><div class="xtrend-h">${esc(m)}</div>${chart(m)}</div>`).join('');}
+ h+=`<h2 style="font-size:18px;margin:18px 0 10px">${nt('docs_h')}</h2>`;let yr='';
+ rs.forEach(r=>{const y=r.date.slice(0,4);if(y!==yr){yr=y;h+=`<div class="year">${y}</div>`;}
+  h+=`<button type="button" class="rec" data-open="${r.id}"><div class="ic ${r.type}" aria-hidden="true">${ICONS[r.type]}</div><div style="flex:1;min-width:0"><div class="t" dir="auto">${esc(r.title)}</div><div class="s" dir="auto">${fmtDate(r.date)} · ${esc(r.provider)}</div></div>${flagBad(r)?`<span class="badge bad">${t('out_of_range')}</span>`:''}</button>`;});
+ return h+'<div style="height:30px"></div>';
+}
+function paper(r){
+ const p=me(),vals=Object.entries(r.values||{});
+ return`<div class="xpaper" dir="ltr"><div class="xp-h"><div><b>${esc(r.provider||'')}</b><div class="xp-m">${esc(TYPE_L.en[r.type]||'')}</div></div><div class="xp-m" style="text-align:right">${esc(r.date)}<br>Ref. ${esc(r.id)}</div></div>
+ <div class="xp-t">${esc(r.title)}</div><div class="xp-m" style="margin-bottom:8px">Patient: ${esc(L(p.name)||'')}${p.age?' · Age '+esc(p.age):''}${p.sex?' · '+esc(p.sex):''}</div>
+ ${vals.length?`<table><tr><th>Test</th><th>Result</th><th>Unit</th><th>Reference</th></tr>${vals.map(([k,v])=>{const g=RANGES[k]||{};const bad=(g.high&&v>g.high)||(g.low&&v<g.low);return`<tr><td>${esc(k)}</td><td${bad?' class="xp-bad"':''}>${esc(v)}${bad?(g.high&&v>g.high?' H':' L'):''}</td><td>${esc(g.unit||'')}</td><td>${g.low?'&gt; '+g.low:''}${g.high?'&lt; '+g.high:''}</td></tr>`;}).join('')}</table>`:''}
+ ${r.notes?`<div class="xp-n"><b>${vals.length?'Comment':'Report'}:</b> ${esc(r.notes)}</div>`:''}
+ <div class="xp-f">${esc(nt('orig_sample'))}</div></div>`;
+}
+const PAPER_CSS=`.xpaper{background:#fff;color:#1d2522;border:1px solid #d9dfdc;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:16px 16px 12px;font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:1.45}
+.xp-h{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #1d2522;padding-bottom:8px;margin-bottom:10px}.xp-m{color:#5d6763;font-size:11.5px}.xp-t{font-size:16px;font-weight:700;margin-bottom:2px}
+.xpaper table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:12.5px}.xpaper th{text-align:left;border-bottom:1px solid #1d2522;padding:4px 3px;font-size:11.5px}.xpaper td{border-bottom:1px dotted #c9d0cd;padding:4px 3px}.xp-bad{font-weight:700}
+.xp-n{margin-top:6px}.xp-f{margin-top:12px;padding-top:6px;border-top:1px solid #e2e7e5;color:#8a948f;font-size:10.5px;font-family:-apple-system,Segoe UI,Roboto,sans-serif}`;
+async function fillOrig(r){
+ const el=$('#xOrig');if(!el)return;
+ if(r.hasFile){const v=await fileDB.get(fileKey(r.id)).catch(()=>null);const el2=$('#xOrig');if(!el2)return;
+  if(v&&v.blob){if((v.type||v.blob.type)==='text/plain'){el2.innerHTML='<div class="xpaper" style="white-space:pre-wrap;font-family:inherit;font-size:14px" dir="auto">'+esc(await v.blob.text())+'<div class="xp-f">'+esc(String(v.name||'').replace(/\.txt$/,''))+'</div></div>';return;}const url=URL.createObjectURL(v.blob),ty=v.type||v.blob.type||'';
+   el2.innerHTML=(ty.startsWith('image/')?`<img src="${url}" alt="${esc(v.name||'')}" style="width:100%;border-radius:8px;display:block">`:ty==='application/pdf'?`<iframe src="${url}" title="${esc(v.name||'PDF')}" style="width:100%;height:440px;border:0;border-radius:8px;background:#fff"></iframe>`:`<div class="small">${esc(v.name||'')}</div>`)
+    +`<button type="button" class="btn ghost" data-xfull="${url}" style="margin-top:8px">${nt('open_full')}</button>`;return;}}
+ if(state.mode==='demo'||isSample(r)){el.innerHTML=paper(r);return;}
+ el.innerHTML=`<div class="muted small" style="margin-bottom:10px">${nt('orig_none')}</div><button type="button" class="btn ghost" data-xattach="${r.id}">${nt('attach')}</button>`;
+}
+const _openRecord=openRecord;
+openRecord=function(id){
+ _openRecord(id);const r=rec(id),sh=$('#sheet');if(!r||!sh)return;
+ const of=$('#openFile');if(of)of.remove();
+ const box=document.createElement('div');
+ box.innerHTML=`<div class="muted small" style="font-weight:600;margin-bottom:6px">${nt('orig')}</div><div id="xOrig" style="margin-bottom:12px"><span class="thinking">…</span></div><button type="button" class="btn" data-xshare-rec="${r.id}" style="margin-bottom:16px">${IC_SHARE}${nt('share_dr')}</button>`;
+ const anchor=[...sh.querySelectorAll('.muted.small')].find(e=>e.textContent.trim()===t('translate_to'));
+ if(anchor)anchor.before(box);else sh.appendChild(box);
+ fillOrig(r);
+};
+function attachOriginal(id){
+ const r=rec(id);if(!r)return;const inp=document.createElement('input');inp.type='file';inp.accept='image/*,application/pdf';
+ inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;await fileDB.put(fileKey(r.id),{name:f.name,type:f.type||'application/octet-stream',blob:f});r.hasFile=true;r.file=f.name;save();toast(nt('attached_ok'));openRecord(r.id);};
+ inp.click();
+}
+let SHARE=null;
+function openShare(o){
+ SHARE=o;const rs=o.ids.map(rec).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date));
+ const row=(id,a,b)=>`<label style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer"><input type="checkbox" data-xs="${id}" checked style="width:20px;height:20px;flex:none"><span style="flex:1;min-width:0"><span style="display:block;font-weight:600" dir="auto">${esc(a)}</span><span class="muted small" dir="auto">${esc(b)}</span></span></label>`;
+ openSheet(`<h2 style="margin-bottom:6px">${IC_SHARE}${nt('share_t')}</h2><p class="muted small" style="margin:0 0 12px;line-height:1.45">${nt('share_s')}</p>
+ <div class="card" style="padding:2px 14px;max-height:46vh;overflow:auto">${o.summary?row('sum',nt('inc_summary'),o.title||''):''}${rs.map(r=>row(r.id,r.title,fmtDate(r.date)+' · '+(r.provider||''))).join('')}</div>
+ <button class="btn" type="button" id="xShareGo" style="margin-top:4px">${nt('share_btn')}</button>
+ <button class="btn ghost" type="button" id="xDlGo" style="margin-top:8px">${nt('dl_btn')}</button>
+ <button class="btn ghost" type="button" data-close style="margin-top:8px">${t('close')}</button>`);
+ $('#xShareGo').onclick=()=>doShare(false);$('#xDlGo').onclick=()=>doShare(true);
+}
+const fileToData=b=>new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>ok('');fr.readAsDataURL(b);});
+const safeName=s=>String(s||'').replace(/[\\/:*?"<>|#&'()]/g,'').replace(/\s+/g,' ').trim().slice(0,60)||'Health Passport';
+async function bundleHtml(rs,summary,title){
+ const p=me(),rtl=state.lang==='ar';
+ const css=`body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#13201C;max-width:820px;margin:0 auto;padding:22px;line-height:1.5;background:#F6F8F7}
+ .sheet{background:#fff;border-radius:14px;padding:22px;margin-bottom:16px;border:1px solid #DDE5E2}h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 10px}h3{font-size:16px;margin:0}.m{color:#5A6B66;font-size:13px}
+ .hd{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid #0F7B6C;padding-bottom:12px;margin-bottom:12px}.kv{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;margin:2px 0}.kv b{min-width:90px}
+ .ai p{margin:6px 0}.ai ul{margin:4px 0 10px;padding-inline-start:20px}.ai a{color:#0F7B6C;font-weight:600;text-decoration:none}
+ .rec{border-top:1px solid #DDE5E2;padding-top:16px;margin-top:16px}table.v{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}table.v td{border-bottom:1px solid #E6ECEA;padding:6px 4px}.bad{color:#A4470F;font-weight:600}
+ img.o{max-width:100%;border-radius:8px;border:1px solid #DDE5E2;margin-top:8px}.xtrend{margin:10px 0}.xtrend-h{font-weight:600;font-size:13px;color:#5A6B66}svg{max-width:100%;height:auto}.foot{color:#8a948f;font-size:12px;text-align:center;margin-top:10px}
+ @media print{body{background:#fff;padding:0}.sheet{border:none;padding:0}.rec{page-break-inside:avoid}}`+PAPER_CSS;
+ let body=`<div class="sheet"><div class="hd"><div><div class="m">${esc(summary?nt('sum_title'):nt('share_t'))} · ${esc(title||'')}</div><h1>${esc(pname(p))}</h1></div><div class="m" style="text-align:end">${fmtDate(TODAY)}<br>Health Passport</div></div>
+ ${p.age?`<div class="kv"><b>${nt('patient')}</b><span>${[nt('age_v',{n:p.age}),p.blood?nt('blood_v',{b:p.blood}):''].filter(Boolean).join(' · ')}</span></div>`:''}
+ ${show(p.allergies)?`<div class="kv"><b>${nt('allergies')}</b><span>${esc(show(p.allergies))}</span></div>`:''}
+ ${show(p.conditions)?`<div class="kv"><b>${nt('conditions')}</b><span>${esc(show(p.conditions))}</span></div>`:''}
+ ${summary?`<div class="ai" style="margin-top:12px">${aiHtml(summary).replace(/<button type="button" class="src" data-open="(\w+)"[^>]*>(\w+)<\/button>/g,'<a href="#rec-$1">[$2]</a>')}</div>`:''}</div>`;
+ if(rs.length){body+=`<div class="sheet"><h2>${nt('sources')}</h2>`;
+  for(const r of rs){const vals=Object.entries(r.values||{});let orig='';
+   if(r.hasFile){const v=await fileDB.get(fileKey(r.id)).catch(()=>null);if(v&&v.blob){const ty=v.type||v.blob.type||'';orig=ty==='text/plain'?'<div class="xpaper" style="white-space:pre-wrap;font-family:inherit" dir="auto">'+esc(await v.blob.text())+'</div>':ty.startsWith('image/')?`<img class="o" alt="" src="${await fileToData(v.blob)}">`:`<div class="m">${esc(nt('orig_pdf',{n:v.name||'PDF'}))}</div>`;}}
+   if(!orig)orig=(state.mode==='demo'||isSample(r))?paper(r):`<div class="m">${nt('orig_none_b')}</div>`;
+   body+=`<div class="rec" id="rec-${esc(r.id)}"><h3 dir="auto">${esc(r.title)}</h3><div class="m">[${esc(r.id)}] · ${fmtDate(r.date)} · ${esc(r.provider||'')} · ${esc(tl(r.type))}</div>
+   ${vals.length?`<table class="v">${vals.map(([k,v])=>{const g=RANGES[k]||{};const bad=(g.high&&v>g.high)||(g.low&&v<g.low);return`<tr><td>${esc(k)}</td><td class="${bad?'bad':''}">${esc(v)} ${esc(g.unit||'')}</td></tr>`;}).join('')}</table>`:''}
+   ${r.notes?`<div style="font-size:14px;margin:6px 0"><b>${nt('notes')}:</b> ${esc(r.notes)}</div>`:''}<div style="margin-top:8px">${orig}</div></div>`;}
+  body+='</div>';}
+ body+=`<div class="foot">${esc(nt('prepared',{d:fmtDate(TODAY)}))}</div>`;
+ return`<!DOCTYPE html><html lang="${state.lang}" dir="${rtl?'rtl':'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(pname(p))} · ${esc(title||'Health Passport')}</title><style>${css}</style></head><body>${body}</body></html>`;
+}
+async function doShare(download){
+ const sel=[...document.querySelectorAll('[data-xs]')].filter(c=>c.checked).map(c=>c.dataset.xs);
+ if(!sel.length){toast(nt('share_none'));return;}
+ const o=SHARE||{},incSum=sel.includes('sum'),rs=sel.filter(x=>x!=='sum').map(rec).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date));
+ const base=safeName(pname(me()))+' - '+safeName(o.title||nt('share_t'));
+ const files=[new File([await bundleHtml(rs,incSum?o.summary:null,o.title)],base+'.html',{type:'text/html'})];
+ for(const r of rs){if(!r.hasFile)continue;const v=await fileDB.get(fileKey(r.id)).catch(()=>null);if(v&&v.blob&&(v.type||v.blob.type)!=='text/plain')files.push(new File([v.blob],v.name||(r.id+'.pdf'),{type:v.type||v.blob.type||'application/octet-stream'}));}
+ window.__xLastShare=files;
+ if(!download&&navigator.canShare){try{if(navigator.canShare({files})){await navigator.share({files,title:o.title||nt('share_t')});closeSheet();return;}}catch(e){if(e&&e.name==='AbortError')return;}}
+ if(window.__xNoDownload){toast(nt('shared_ok'));closeSheet();return;}
+ files.forEach((f,i)=>setTimeout(()=>{const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);},i*500));
+ toast(nt('shared_ok'));closeSheet();
+}
+const citedIds=txt=>[...new Set((String(txt).match(/\[([A-Z]{1,2}\d+)\]/g)||[]).map(s=>s.slice(1,-1)))].filter(id=>rec(id));
+const _renderPrep=renderPrep;
+renderPrep=function(){
+ let h=_renderPrep();const P=state.prep;
+ if(P.done&&P.text){const p=me();
+  const hdr=`<div class="xsum-h"><div><div class="xsum-k">${nt('sum_title')}</div><div class="xsum-n">${esc(pname(p))}</div><div class="muted small">${[p.age?nt('age_v',{n:p.age}):'',p.blood?nt('blood_v',{b:p.blood}):''].filter(Boolean).join(' · ')}</div></div><div class="muted small" style="text-align:end">${fmtDate(TODAY)}<br>Health Passport</div></div>`;
+  h=h.replace(/(<div class="ai printable"[^>]*>)/,m=>m.replace('class="ai printable"','class="ai printable xsum"')+hdr);
+  const ids=citedIds(P.text);
+  const src=ids.length?`<div class="xsum-src"><b>${nt('sources')}</b>${ids.map(id=>{const r=rec(id);return`<div>[${id}] ${esc(r.title)} · ${fmtDate(r.date)} · ${esc(r.provider||'')}</div>`;}).join('')}</div>`:'';
+  h=h.replace(`<div class="disc">${t('prep_disc')}</div>`,src+`<div class="disc">${t('prep_disc')}</div>`);
+  h=h.replace(/<div class="noprint" style="display:flex;gap:10px;margin-top:12px">[\s\S]*?id="prepShare">[\s\S]*?<\/button><\/div>/,`<div class="noprint" style="display:grid;gap:8px;margin-top:12px"><button class="btn" type="button" data-xprep-share>${IC_SHARE}${nt('share_dr')}</button><button class="btn ghost" type="button" id="prepPrint">${nt('pdf_btn')}</button></div>`);
+ }
+ return h;
+};
+const TRI=()=>{const ms=trendMetrics();return ms.length?`\n- When the question is about how a result changed over time (a trend, history or progress), put the line [[TREND: name]] on its own line right after the overview sentence, once for each relevant result (at most 3). Use only these exact names: ${ms.join(', ')}.`:'';};
+const SYN=[[/cholest|كوليست|lipid|lipide|دهون/i,['LDL','Total cholesterol']],[/sugar|glucose|diabet|سكر|glyc/i,['HbA1c','Fasting glucose']],[/testost|تستوست/i,['Testosterone']]];
+function autoTrend(q,txt){
+ if(/\[\[\s*TREND/i.test(txt))return txt;
+ if(!/(chang|trend|evol|évol|progress|over time|histor|since|over the years|تغي|تطو|مع الوقت|منذ)/i.test(q))return txt;
+ const ms=trendMetrics();let pick=ms.filter(m=>q.toLowerCase().includes(m.toLowerCase()));
+ if(!pick.length)SYN.forEach(([re,arr])=>{if(re.test(q))arr.forEach(m=>{if(ms.includes(m)&&!pick.includes(m))pick.push(m);});});
+ if(!pick.length)return txt;
+ const lines=txt.split('\n');const i=Math.max(1,lines.findIndex(l=>l.trim())+1);lines.splice(i,0,...pick.slice(0,3).map(m=>`[[TREND: ${m}]]`));return lines.join('\n');
+}
+const _aiHtml=aiHtml;
+aiHtml=function(text){
+ const toks=[];const tx=String(text).replace(/\[\[\s*TREND:\s*([^\]\n]+?)\s*\]\]/gi,(m,n)=>{toks.push(n.trim());return'§§XT'+(toks.length-1)+'§§';}).replace(/\[\[\s*TREND[^\]\n]*$/i,'');
+ const keys=allMetrics();
+ return _aiHtml(tx).replace(/<p>\s*§§XT(\d+)§§\s*<\/p>|§§XT(\d+)§§/g,(m,a,b)=>{const n=toks[+(a||b)];const key=keys.find(k=>k.toLowerCase()===String(n).toLowerCase());const c=key?chart(key):'';return c?`<div class="xtrend"><div class="xtrend-h">${esc(nt('trend_of',{m:key}))}</div>${c}</div>`:'';});
+};
+ask=async function(q){
+ q=(q||'').trim();if(!q||state.busy)return;
+ state.chat.push({role:'user',content:q});
+ if(!sampleFn){state.chat.push({role:'assistant',content:t('ai_unavail'),done:false});render();return;}
+ const msg={role:'assistant',content:'',done:false};state.chat.push(msg);state.busy=true;render();
+ const hist=state.chat.slice(0,-2).filter(m=>m.content).slice(-4).map(m=>({role:m.role,content:m.content}));
+ const input=[{role:'user',content:instr()+TRI()+'\n\nRECORDS (JSON):\n'+recordsJSON()+'\n\nReply "OK" to confirm.'},{role:'assistant',content:'OK'},...hist,{role:'user',content:q}];
+ try{const res=await sampleFn(input,{cache:false,modelTier:'default',onText:({text})=>{msg.content=text;render();}});msg.content=autoTrend(q,res.text||msg.content);msg.done=true;}
+ catch(err){msg.content=errMsg(err);}
+ state.busy=false;render();
+};
+renderChecks=function(){return'';};
+const _render=render;
+render=function(){
+ if(state.xkey!==pkey()){state.xkey=pkey();state.xissue=null;}
+ _render();
+ if(state.tab==='records'&&state.xview==='issue'&&!grouping&&sampleFn&&mine().length){const k=pkey(),I=issues();if(I.src!=='ai'&&XF[k]!==sig()){XF[k]=sig();setTimeout(()=>groupAI(),60);}}
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-xview],[data-xissue],[data-xissue-back],[data-xregroup],[data-xissue-sum],[data-xissue-prep],[data-xissue-share],[data-xshare-rec],[data-xattach],[data-xfull],[data-xprep-share]');if(!b)return;
+ const d=b.dataset,cur=()=>issues().list[state.xissue];
+ if(d.xview!=null){state.xview=d.xview;state.xissue=null;render();window.scrollTo(0,0);}
+ else if('xissueBack' in d){state.xissue=null;render();window.scrollTo(0,0);}
+ else if(d.xissue!=null){state.xissue=+d.xissue;render();window.scrollTo(0,0);}
+ else if('xregroup' in d){groupAI(true);}
+ else if('xissueSum' in d){const x=cur();if(!x)return;state.tab='ai';render();ask(nt('sum_q',{x:iname(x)}));}
+ else if('xissuePrep' in d){const x=cur();if(!x)return;Object.assign(state.prep,{other:iname(x),reason:null,text:'',done:false,busy:false});state.tab='prep';render();window.scrollTo(0,0);}
+ else if('xissueShare' in d){const x=cur();if(x)openShare({ids:x.ids,title:iname(x)});}
+ else if(d.xshareRec){const r=rec(d.xshareRec);if(r)openShare({ids:[r.id],title:r.title});}
+ else if(d.xattach){attachOriginal(d.xattach);}
+ else if(d.xfull){window.open(d.xfull,'_blank','noopener');}
+ else if('xprepShare' in d){const P=state.prep,ids=citedIds(P.text);openShare({ids:ids.length?ids:mine().map(r=>r.id).slice(0,8),title:(P.other||'').trim()||nt('sum_title'),summary:P.text});}
+});
+const st=document.createElement('style');
+st.textContent=PAPER_CSS+`
+.xtrend{margin:10px 0}.xtrend-h{font-weight:600;font-size:13px;color:#5A6B66;margin-bottom:4px}.ai .xtrend{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 10px 4px}
+.xsum-h{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid #0F7B6C;padding-bottom:10px;margin-bottom:10px}.xsum-k{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0F7B6C}.xsum-n{font-size:20px;font-weight:700}
+.xsum-src{margin-top:12px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:#5A6B66}.xsum-src b{display:block;color:#13201C;margin-bottom:4px}
+@media print{.xsum{padding:0}.xsum-h{margin-top:0}}`;
+document.head.appendChild(st);
+window.HPX={issues,pkey,sig,XI,iname};
+if(state.tab&&state.tab!=='auth')render();
+})();
+</script>
+<script>
+/* ===== Health Passport add-on: After my visit (voice or typed note, AI summary, filed under an issue) ===== */
+(function(){
+if(window.__hpx2)return;window.__hpx2=1;
+const H=window.HPX;if(!H)return;
+const V={
+ en:{opt_t:'After my visit',opt_s:'Say or type what the doctor told you. AI writes it up.',title:'After my visit',intro:'Say it or type it right after the appointment, the way you would tell a friend. The AI turns it into a short record and files it under the right issue.',who:'Doctor or clinic',who_ph:'e.g. Dr. Khalid, Gulf Orthopaedic',date:'Date of visit',issue:'Which issue is it about?',issue_ai:'Let AI choose',note:'What did the doctor say?',note_ph:'What the doctor found, any new medicines, tests to do, when to go back…',speak:'Speak',stop:'Stop',listening:'Listening… speak now',no_mic:"Voice isn't available here. Tap the microphone on your keyboard, or type.",mic_denied:'Microphone access was refused. Allow it in your browser settings, or type.',go:'Summarize and save',working:'Writing your visit summary…',need:'Say or type what the doctor told you first.',saved:'Visit note saved',via:'Visit note',sum_lbl:'Visit summary',plan:'What to do',meds:'New or changed medicines',tests:'Tests to do',next:'Next visit',follow:'Follow-up: {x}',your_words:'Your own words',fail:"Couldn't reach the AI. Your note was saved as you wrote it.",add_issue:'Add notes from a visit'},
+ fr:{opt_t:'Après ma consultation',opt_s:'Dites ou écrivez ce que le médecin vous a dit. L’IA le met au propre.',title:'Après ma consultation',intro:'Dites-le ou écrivez-le juste après le rendez-vous, comme à un ami. L’IA en fait un court document et le classe dans le bon problème.',who:'Médecin ou clinique',who_ph:'ex. Dr Khalid, Gulf Orthopaedic',date:'Date de la consultation',issue:'De quel problème s’agit-il ?',issue_ai:'Laisser l’IA choisir',note:'Qu’a dit le médecin ?',note_ph:'Ce que le médecin a constaté, nouveaux médicaments, examens à faire, quand revenir…',speak:'Parler',stop:'Arrêter',listening:'J’écoute… parlez maintenant',no_mic:'La voix n’est pas disponible ici. Utilisez le micro du clavier, ou écrivez.',mic_denied:'Accès au micro refusé. Autorisez-le dans les réglages du navigateur, ou écrivez.',go:'Résumer et enregistrer',working:'Rédaction du résumé…',need:'Dites ou écrivez d’abord ce que le médecin a dit.',saved:'Note de consultation enregistrée',via:'Note de consultation',sum_lbl:'Résumé de la consultation',plan:'À faire',meds:'Médicaments nouveaux ou modifiés',tests:'Examens à faire',next:'Prochain rendez-vous',follow:'Suivi : {x}',your_words:'Vos propres mots',fail:'IA indisponible. Votre note a été enregistrée telle quelle.',add_issue:'Ajouter des notes de consultation'},
+ ar:{opt_t:'بعد زيارتي',opt_s:'قل أو اكتب ما قاله لك الطبيب. الذكاء الاصطناعي يدوّنه.',title:'بعد زيارتي',intro:'قلها أو اكتبها بعد الموعد مباشرة، كما تخبر صديقاً. يحوّلها الذكاء الاصطناعي إلى سجل قصير ويضعه تحت المشكلة المناسبة.',who:'الطبيب أو العيادة',who_ph:'مثلاً د. خالد، الخليج لجراحة العظام',date:'تاريخ الزيارة',issue:'عن أي مشكلة؟',issue_ai:'دع الذكاء الاصطناعي يختار',note:'ماذا قال الطبيب؟',note_ph:'ما وجده الطبيب، أدوية جديدة، فحوصات مطلوبة، موعد العودة…',speak:'تحدّث',stop:'إيقاف',listening:'أستمع… تحدّث الآن',no_mic:'الصوت غير متاح هنا. استخدم ميكروفون لوحة المفاتيح أو اكتب.',mic_denied:'تم رفض الوصول إلى الميكروفون. اسمح به من إعدادات المتصفح أو اكتب.',go:'لخّص واحفظ',working:'جارٍ كتابة ملخص الزيارة…',need:'قل أو اكتب ما قاله الطبيب أولاً.',saved:'تم حفظ ملاحظة الزيارة',via:'ملاحظة زيارة',sum_lbl:'ملخص الزيارة',plan:'ما يجب فعله',meds:'أدوية جديدة أو معدّلة',tests:'فحوصات مطلوبة',next:'الزيارة القادمة',follow:'متابعة: {x}',your_words:'كلماتك أنت',fail:'تعذّر الوصول إلى الذكاء الاصطناعي. حُفظت ملاحظتك كما كتبتها.',add_issue:'أضف ملاحظات زيارة'}
+};
+const vt=(k,v)=>{let s=(V[state.lang]&&V[state.lang][k])||V.en[k]||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s;};
+const MIC='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-inline-end:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+const STOP='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-2px;margin-inline-end:6px"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>';
+const VISIT_IC='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>';
+let SR=null;
+function openVisit(pre){
+ const I=H.issues();
+ openSheet(`<h2 style="margin-bottom:4px">${vt('title')}</h2><p class="muted small" style="margin:0 0 10px;line-height:1.45">${vt('intro')}</p>
+ <label class="f" for="vNote">${vt('note')}</label><textarea class="in" id="vNote" rows="6" placeholder="${esc(vt('note_ph'))}" style="resize:vertical;min-height:130px;font:inherit;width:100%"></textarea>
+ <button type="button" class="btn ghost" id="vMic" style="margin-top:8px">${MIC}${vt('speak')}</button><div id="vMicS" class="muted small" style="min-height:18px;margin-top:4px"></div>
+ <label class="f" for="vWho">${vt('who')}</label><input class="in" id="vWho" placeholder="${esc(vt('who_ph'))}">
+ <label class="f" for="vDate">${vt('date')}</label><input class="in" id="vDate" type="date" value="${TODAY}" max="${TODAY}">
+ <label class="f" for="vIss">${vt('issue')}</label><select class="in" id="vIss"><option value="">${vt('issue_ai')}</option>${I.list.map((x,i)=>`<option value="${i}" ${pre===i?'selected':''}>${esc(H.iname(x))}</option>`).join('')}</select>
+ <button class="btn" type="button" id="vGo" style="margin-top:14px">${vt('go')}</button><button class="btn ghost" type="button" data-close style="margin-top:8px">${t('cancel')}</button>`);
+ $('#vMic').onclick=toggleMic;$('#vGo').onclick=saveVisit;
+}
+function toggleMic(){
+ const C=window.SpeechRecognition||window.webkitSpeechRecognition,s=$('#vMicS');
+ if(!C){if(s)s.textContent=vt('no_mic');return;}
+ if(SR){SR.stop();return;}
+ const ta=$('#vNote'),base=ta.value.trim()?ta.value.trim()+' ':'';let fin='';
+ SR=new C();SR.lang={en:'en-US',fr:'fr-FR',ar:'ar-AE'}[state.lang]||'en-US';SR.continuous=true;SR.interimResults=true;
+ SR.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else im+=r[0].transcript;}const t2=$('#vNote');if(t2)t2.value=base+fin+im;};
+ SR.onerror=e=>{const s2=$('#vMicS');if(s2)s2.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?vt('mic_denied'):vt('no_mic');};
+ SR.onend=()=>{SR=null;const b=$('#vMic');if(b)b.innerHTML=MIC+vt('speak');const s2=$('#vMicS');if(s2&&s2.querySelector('.thinking'))s2.textContent='';};
+ try{SR.start();$('#vMic').innerHTML=STOP+vt('stop');if(s)s.innerHTML=`<span class="thinking">${vt('listening')}</span>`;}catch(e){SR=null;if(s)s.textContent=vt('no_mic');}
+}
+function attachToIssue(r,target){
+ const k=H.pkey();let c=H.XI[k];if(!c){try{c=JSON.parse(localStorage.getItem('hpx_issues2_'+k));}catch(e){}}
+ const tname=typeof target==='number'&&c&&c.list[target]?c.list[target].name.en:typeof target==='number'?(H.issues().list[target]||{name:{en:''}}).name.en:String(target||'');
+ if(tname&&!r.tags.includes(tname.toLowerCase()))r.tags.push(tname.toLowerCase());
+ if(!c||c.src!=='ai')return;
+ let idx=typeof target==='number'?target:c.list.findIndex(x=>[x.name.en,x.name.fr,x.name.ar].some(n=>n&&String(n).toLowerCase()===tname.toLowerCase()));
+ if(idx<0&&tname){c.list.push({name:{en:tname,fr:tname,ar:tname},ids:[],metrics:[]});idx=c.list.length-1;}
+ if(idx<0){idx=c.list.findIndex(x=>x.name.en==='Other');if(idx<0){c.list.push({name:{en:'Other',fr:'Autres',ar:'أخرى'},ids:[],metrics:[]});idx=c.list.length-1;}}
+ if(!c.list[idx].ids.includes(r.id))c.list[idx].ids.push(r.id);c.sig=H.sig();H.XI[k]=c;try{localStorage.setItem('hpx_issues2_'+k,JSON.stringify(c));}catch(e){}
+}
+async function saveVisit(){
+ const note=($('#vNote').value||'').trim();if(!note){toast(vt('need'));return;}
+ if(SR)SR.stop();
+ const who=$('#vWho').value.trim(),date=$('#vDate').value||TODAY,isel=$('#vIss').value,names=H.issues().list.map(x=>x.name.en);
+ const b=$('#vGo');b.disabled=true;b.innerHTML=`<span class="thinking">${vt('working')}</span>`;
+ let out=null;
+ if(sampleFn){try{
+  const prompt=`A patient wrote or dictated this note right after seeing a doctor. Turn it into a short, clear visit record for their personal health passport.
+Rules:
+- Keep every instruction the doctor gave (treatment, physio, exercises, medicines, tests, next visit). Do not drop any.
+- Use ONLY what the note says. Do not add advice, diagnoses or explanations that are not in the note. If something is unclear, leave it out.
+- Write every text value in ${AI_LANG[state.lang]}.
+- Return ONLY JSON, nothing else:
+{"title":"short title, max 6 words, like 'Knee follow-up with Dr. Khalid'","summary":["what the doctor found or said, one point per item"],"plan":["what the doctor asked the patient to do, such as physio, exercises, rest or diet, with how often and how long, exactly as said"],"medicines":["new or changed medicines with dose, exactly as said"],"tests":["tests or scans to do"],"next":"when to go back, as said, or empty","next_date":"YYYY-MM-DD if a date or a delay is clear (the visit was on ${date}), else empty","issue":"${isel===''?'the best matching name from this list, or a new short English name if none fits: '+(names.join(' | ')||'none'):'-'}","tags":["1 to 3 lowercase English topic words"]}
+Doctor or clinic: ${who||'not given'}
+Visit date: ${date}
+NOTE:
+${note}`;
+  const res=await sampleFn(prompt,{modelTier:'default',cache:false});out=JSON.parse(res.text.match(/\{[\s\S]*\}/)[0]);
+ }catch(e){out=null;}}
+ const sec=(h,a)=>Array.isArray(a)&&a.filter(Boolean).length?`\n**${h}**\n`+a.filter(Boolean).map(x=>'- '+x).join('\n'):'';
+ let title=vt('title'),notes=note;
+ if(out){title=out.title||title;notes=(Array.isArray(out.summary)?out.summary.filter(Boolean).map(x=>'- '+x).join('\n'):String(out.summary||''))+sec(vt('plan'),out.plan)+sec(vt('meds'),out.medicines)+sec(vt('tests'),out.tests)+(out.next?`\n**${vt('next')}**\n- ${out.next}`:'');}
+ else toast(vt('fail'));
+ const id='V'+(Date.now()%100000);
+ const r={hasFile:true,profile:state.profile,id,date,type:'rep',title,provider:who||'—',tags:[...new Set(((out&&out.tags)||[]).map(s=>String(s).toLowerCase()))],values:{},notes:notes.trim(),file:'',via:'visit',next:out&&/^\d{4}-\d{2}-\d{2}$/.test(out.next_date||'')?out.next_date:''};
+ await fileDB.put(fileKey(id),{name:vt('your_words')+'.txt',type:'text/plain',blob:new Blob([note],{type:'text/plain'})});
+ records.push(r);
+ attachToIssue(r,isel!==''?+isel:(out&&out.issue&&out.issue!=='-'?out.issue:''));
+ save();closeSheet();state.tab='records';render();openRecord(id);toast(vt('saved'));
+}
+const _addMenu=addMenu;
+addMenu=function(){_addMenu();const first=document.querySelector('#sheet .opt');if(!first)return;const b=document.createElement('button');b.type='button';b.className='opt';b.setAttribute('data-xvisit','');b.innerHTML=`<span class="ic rep" aria-hidden="true">${VISIT_IC}</span><span style="flex:1"><span class="qt">${vt('opt_t')}</span><span class="qs">${vt('opt_s')}</span></span>`;first.before(b);};
+const _viaBadge=viaBadge;
+viaBadge=function(r){return r.via==='visit'?`<span class="badge info">${vt('via')}</span>`:_viaBadge(r);};
+const _openRecord2=openRecord;
+openRecord=function(id){_openRecord2(id);const r=records.find(x=>x.id===id);if(!r||r.via!=='visit')return;
+ const card=[...document.querySelectorAll('#sheet .card')].find(c=>c.textContent.includes(t('notes_doc')));
+ if(card){const d=card.querySelector('div[dir="auto"]');if(d)d.innerHTML=aiHtml(r.notes);const lb=card.querySelector('.muted.small');if(lb)lb.textContent=vt('sum_lbl');}};
+const _alerts=alerts;
+alerts=function(){const out=_alerts();
+ mine().filter(r=>r.via==='visit'&&r.next).forEach(r=>{const days=Math.round((new Date(r.next)-new Date(TODAY))/864e5);if(days>60)return;
+  out.push({kind:days<0?'warn':'info',t:vt('follow',{x:r.provider&&r.provider!=='—'?r.provider:r.title}),s:days<0?t('overdue_since',{d:fmtDate(r.next)}):days===0?t('due_today'):t('due_in',{n:days,d:fmtDate(r.next)}),open:r.id,icon:'cal'});});
+ const order={bad:0,warn:1,info:2};return out.sort((a,b)=>order[a.kind]-order[b.kind]);};
+const _rr2=renderRecords;
+renderRecords=function(){let h=_rr2();if(state.xview==='issue'&&state.xissue!=null){h=h.replace('<h2 style="font-size:18px;margin:18px 0 10px">',`<button type="button" class="btn ghost" data-xvisit="${state.xissue}" style="margin-top:8px">${VISIT_IC.replace('width="22" height="22"','width="18" height="18" style="vertical-align:-3px;margin-inline-end:6px"')}${vt('add_issue')}</button><h2 style="font-size:18px;margin:18px 0 10px">`);}return h;};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-xvisit]');if(!b)return;const v=b.getAttribute('data-xvisit');openVisit(v===''?undefined:+v);});
+})();
+</script>
 </body>
 </html>
